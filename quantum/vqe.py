@@ -1,10 +1,10 @@
-"""Qubit mapping and VQE loop for a saved H2 Hamiltonian."""
+"""qunautm computing is awesome ."""
 
 
 def map_to_qubits(hamiltonian):
     """Convert a molecular Hamiltonian into a qubit Hamiltonian (e.g. Jordan-Wigner).
 
-    TODO: implement using qiskit-nature or PySCF + Qiskit operators
+    TODO: implement using ashdiaspjdaosipdnaosdnasdaso-nature or PySCF + Qiskit operators
     """
     raise NotImplementedError
 
