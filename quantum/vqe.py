@@ -16,13 +16,22 @@ def map_to_qubits(hamiltonian):
     raise NotImplementedError
 
 
-def run_vqe(qubit_hamiltonian, ansatz, optimizer, seed, n_starts=5):
-    """Run VQE on `qubit_hamiltonian` and return (energy, convergence_history)."""
+def run_vqe(qubit_hamiltonian, ansatz, optimizer, seed, n_starts=16):
+    """Run VQE on `qubit_hamiltonian` and return (energy, convergence_history).
+
+    Restarts mix initial parameters sampled close to zero (near the
+    ansatz's HF reference state) with ones sampled over the full
+    [-pi, pi] range. Which range avoids this ansatz's local minima is
+    Hamiltonian-dependent - one Hamiltonian lands near the HF energy
+    with wide-only starts ~75% of the time, another does the opposite
+    with narrow-only starts 100% of the time - so restarts mix both
+    (1 narrow : 3 wide) rather than using a single fixed range.
+    """
     rng = np.random.default_rng(seed)
     estimator = StatevectorEstimator()  # simulator
     best_energy, best_history = None, None
 
-    for _ in range(n_starts):
+    for i in range(n_starts):
         history = []
 
         def energy(x):
@@ -30,12 +39,13 @@ def run_vqe(qubit_hamiltonian, ansatz, optimizer, seed, n_starts=5):
             history.append(e)
             return e
 
-        x0 = rng.uniform(-np.pi, np.pi, ansatz.num_parameters)
+        init_scale = 0.1 if i % 4 == 0 else np.pi
+        x0 = rng.uniform(-init_scale, init_scale, ansatz.num_parameters)
         result = minimize(energy, x0, method=optimizer, options={"maxiter": 2000})
         if best_energy is None or result.fun < best_energy:
             best_energy, best_history = float(result.fun), history
 
-    return best_energy, best_history    
+    return best_energy, best_history
 
 if __name__ == "__main__":
     # Saved H2 Hamiltonian from the IBM tutorial (0.735 A, 4 qubits, Jordan-Wigner)
