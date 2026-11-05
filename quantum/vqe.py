@@ -8,13 +8,6 @@ from qiskit.circuit.library import efficient_su2
 from qiskit.quantum_info import SparsePauliOp
 from qiskit.primitives import StatevectorEstimator
 
-def map_to_qubits(hamiltonian):
-    """Convert a molecular Hamiltonian into a qubit Hamiltonian (e.g. Jordan-Wigner).
-
-    TODO: implement using ashdiaspjdaosipdnaosdnasdaso-nature or PySCF + Qiskit operators
-    """
-    raise NotImplementedError
-
 
 def run_vqe(qubit_hamiltonian, ansatz, optimizer, seed, n_starts=16):
     """Run VQE on `qubit_hamiltonian` and return (energy, convergence_history).
