@@ -4,7 +4,7 @@ Preset geometries are in Angstrom. 0.74 A for H2 matches chem/h2.py.
 """
 
 import numpy as np
-from pyscf import ao2mo, fci, gto, scf
+from pyscf import ao2mo, cc, fci, gto, scf
 
 PRESETS = {
     "H2": "H 0 0 0; H 0 0 0.74",
@@ -32,11 +32,31 @@ def _run_hf(molecule):
     return mf
 
 
+
 def classical_references(molecule):
-    """Return (hf_energy, exact_fci_energy) for `molecule`, in Hartree."""
+    """Return (hf_energy, ccsd_t_energy, exact_energy) in Hartree."""
+
+    # Run Hartree-Fock
     mf = _run_hf(molecule)
+    hf_energy = float(mf.e_tot)
+
+    # Run CCSD using the SAME converged HF calculation
+    mycc = cc.CCSD(mf)
+    mycc.kernel()
+
+    if not mycc.converged:
+        raise RuntimeError("CCSD did not converge")
+
+    # Add perturbative triples correction
+    triples_correction = mycc.ccsd_t()
+    ccsd_t_energy = float(mycc.e_tot + triples_correction)
+
+    # Calculate exact FCI energy
     e_fci, _ = fci.FCI(mf).kernel()
-    return float(mf.e_tot), float(e_fci)
+    exact_energy = float(e_fci)
+
+    return hf_energy, ccsd_t_energy, exact_energy
+
 
 
 def build_hamiltonian(molecule):
@@ -79,8 +99,24 @@ def hf_energy_from_integrals(ham):
     return float(ham["e_nuc"] + e_one + e_two)
 
 
+
 if __name__ == "__main__":
-    mol = build_molecule("H2")
-    hf_energy, exact_energy = classical_references(mol)
-    print(f"Hartree-Fock energy: {hf_energy} Ha")
-    print(f"Exact energy:        {exact_energy} Ha")
+    mol = build_molecule(
+        "H 0 0 0; H 0 0 0.735",
+        basis="sto-3g"
+    )
+
+    hf_energy, ccsd_t_energy, exact_energy = classical_references(mol)
+
+    print(f"{'Method':<15} {'Energy (Ha)':>15}")
+    print("-" * 31)
+    print(f"{'HF':<15} {hf_energy:>15.6f}")
+    print(f"{'CCSD(T)':<15} {ccsd_t_energy:>15.6f}")
+    print(f"{'FCI (Exact)':<15} {exact_energy:>15.6f}")
+
+    print(f"CCSD(T) - FCI difference: {ccsd_t_energy - exact_energy:.12f} Ha")
+
+    assert hf_energy > ccsd_t_energy
+    assert abs(ccsd_t_energy - exact_energy) < 0.001
+
+    print("\nH2 benchmark passed!")

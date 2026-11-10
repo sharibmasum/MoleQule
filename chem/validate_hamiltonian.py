@@ -12,8 +12,7 @@ TOL = 1e-6  # Ha
 
 mol = build_molecule("H2")
 ham = build_hamiltonian(mol)
-hf_ref, fci_ref = classical_references(mol)
-
+hf_ref, ccsdt_ref, fci_ref = classical_references(mol)
 print(f"n_orbitals = {ham['n_orbitals']}, n_electrons = {ham['n_electrons']}, "
       f"e_nuc = {ham['e_nuc']:.8f} Ha")
 print(f"h1 shape {ham['h1'].shape}, h2 shape {ham['h2'].shape}")
