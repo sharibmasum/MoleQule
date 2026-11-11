@@ -12,7 +12,7 @@ TOL = 1.6e-3  # chemical accuracy, Ha
 SEEDS = list(range(20))
 mol = build_molecule("H2")
 qubit_op, e_nuc = map_to_qubits(build_hamiltonian(mol))
-_, fci = classical_references(mol)
+_, _, fci = classical_references(mol)
 assert qubit_op.num_qubits == 4
 
 # HF start state: with qiskit-nature's Jordan-Wigner ordering, the occupied
