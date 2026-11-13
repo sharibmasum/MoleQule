@@ -1,26 +1,72 @@
 """Molecule setup, molecular Hamiltonian, and classical reference energies (PySCF).
 
-Preset geometries are in Angstrom. 0.74 A for H2 matches chem/h2.py.
+Preset geometries are in Angstrom.
+Default H2 bond length: 0.735 Angstrom.
+Default LiH bond length: 1.6 Angstrom.
 """
 
 import numpy as np
 from pyscf import ao2mo, cc, fci, gto, scf
 
+DEFAULT_BOND_LENGTHS = {
+    "H2": 0.735,
+    "LiH": 1.6,
+}
+
 PRESETS = {
-    "H2": "H 0 0 0; H 0 0 0.74",
+    "H2": "H 0 0 0; H 0 0 0.735",
+    "LiH": "Li 0 0 0; H 0 0 1.6",
 }
 
 
-def build_molecule(geometry, basis="sto-3g", charge=0, spin=0):
-    """Turn a geometry (or a preset name like 'H2') into a PySCF molecule object.
+def build_molecule(geometry, basis="sto-3g", charge=0, spin=0,
+                   bond_length=None):
+    """Build a molecule from a preset or a custom geometry.
 
-    geometry: preset name from PRESETS, or a PySCF atom string in Angstrom,
-              e.g. "H 0 0 0; H 0 0 0.9".
+    bond_length: optional internuclear distance in Angstrom for
+                 H2 or LiH presets.
     """
-    atom = PRESETS.get(geometry, geometry)
-    return gto.M(atom=atom, basis=basis, charge=charge, spin=spin,
-                 unit="Angstrom", verbose=0)
+    if geometry in DEFAULT_BOND_LENGTHS:
+        length = (
+            DEFAULT_BOND_LENGTHS[geometry]
+            if bond_length is None
+            else float(bond_length)
+        )
 
+        if not np.isfinite(length) or length <= 0:
+            raise ValueError("Bond length must be positive and finite")
+
+        first_atom, second_atom = {
+            "H2": ("H", "H"),
+            "LiH": ("Li", "H"),
+        }[geometry]
+
+        atom = f"{first_atom} 0 0 0; {second_atom} 0 0 {length}"
+    else:
+        if bond_length is not None:
+            raise ValueError(
+                "bond_length is supported only for H2 and LiH presets"
+            )
+        atom = geometry
+
+    return gto.M(
+        atom=atom,
+        basis=basis,
+        charge=charge,
+        spin=spin,
+        unit="Angstrom",
+        verbose=0,
+    )
+
+def bond_length_scan(preset, lengths, basis="sto-3g"):
+    """Return molecule objects for a sequence of bond lengths."""
+    if preset not in PRESETS:
+        raise ValueError(f"Unknown molecule preset: {preset}")
+
+    return [
+        build_molecule(preset, basis=basis, bond_length=length)
+        for length in lengths
+    ]
 
 def _run_hf(molecule):
     """Converged restricted Hartree-Fock on `molecule`."""
@@ -101,10 +147,7 @@ def hf_energy_from_integrals(ham):
 
 
 if __name__ == "__main__":
-    mol = build_molecule(
-        "H 0 0 0; H 0 0 0.735",
-        basis="sto-3g"
-    )
+    mol = build_molecule("H2", basis="sto-3g")
 
     hf_energy, ccsd_t_energy, exact_energy = classical_references(mol)
 
