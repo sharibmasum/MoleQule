@@ -1,44 +1,50 @@
-"""Compare two ansatzes on the same H2 Hamiltonian, optimizer, and seeds.
+"""Compare two ansatzes on the same molecule's Hamiltonian, optimizer, and seeds.
 
 Runs both through the shared run_vqe() (quantum/vqe.py) so the comparison
 exercises the real VQE loop rather than a reimplementation of it. Saves
 final energy + convergence history for each (ansatz, seed) to a committed
 JSON file; quantum/analyze_results.py turns that into the written summary.
+
+Run from the repo root:  python -m quantum.compare_ansatzes [H2|LiH]   (default H2)
+Qubit count and HF start state come from the molecule (MOLEQ-27), not hardcoded.
 """
 
 import json
+import sys
 from pathlib import Path
 
-import numpy as np
-from qiskit import QuantumCircuit
-from qiskit.circuit.library import efficient_su2
-
 from chem.chemistry import build_molecule, build_hamiltonian, classical_references
-from quantum.qubit_mapping import map_to_qubits
+from quantum.qubit_mapping import build_hf_ansatz, map_to_qubits
 from quantum.vqe import run_vqe
 
 TOL = 1.6e-3  # chemical accuracy, Ha
 SEEDS = [42, 100, 2026]
-RESULTS_PATH = Path(__file__).parent / "data" / "vqe_ansatz_comparison_results.json"
 
-mol = build_molecule("H2")
-qubit_op, e_nuc = map_to_qubits(build_hamiltonian(mol))
+MOLECULE = sys.argv[1] if len(sys.argv) > 1 else "H2"
+DATA_DIR = Path(__file__).parent / "data"
+RESULTS_PATH = DATA_DIR / (
+    "vqe_ansatz_comparison_results.json" if MOLECULE == "H2"
+    else f"vqe_ansatz_comparison_results_{MOLECULE}.json"
+)
+
+mol = build_molecule(MOLECULE)
+ham = build_hamiltonian(mol)
+qubit_op, e_nuc = map_to_qubits(ham)
 _, _, fci = classical_references(mol)
-assert qubit_op.num_qubits == 4
+n_orbitals, n_electrons = ham["n_orbitals"], ham["n_electrons"]
 
-# HF start state: with qiskit-nature's Jordan-Wigner ordering, the occupied
-# orbital sits on qubits 0 (spin up) and 2 (spin down) -- same as run_pipeline.py
+# HF start state is built into each ansatz: all-zero angles = HF exactly,
+# for any closed-shell molecule (see build_hf_ansatz in qubit_mapping.py)
 ansatzes = {
-    "ansatz_1_su2_reps2": QuantumCircuit(4),
-    "ansatz_2_su2_linear_reps3": QuantumCircuit(4),
+    "ansatz_1_su2_reps2": build_hf_ansatz(n_orbitals, n_electrons, reps=2),
+    "ansatz_2_su2_linear_reps3": build_hf_ansatz(n_orbitals, n_electrons, reps=3,
+                                                 entanglement="linear"),
 }
-ansatzes["ansatz_1_su2_reps2"].x([0, 2])
-ansatzes["ansatz_1_su2_reps2"].compose(efficient_su2(4, reps=2), inplace=True)
-
-ansatzes["ansatz_2_su2_linear_reps3"].x([0, 2])
-ansatzes["ansatz_2_su2_linear_reps3"].compose(efficient_su2(4, reps=3, entanglement="linear"), inplace=True)
+for ansatz in ansatzes.values():
+    assert ansatz.num_qubits == qubit_op.num_qubits
 
 if __name__ == "__main__":
+    print(f"{MOLECULE}: {qubit_op.num_qubits} qubits, FCI {fci:.8f} Ha")
     all_results = {}
     worst = 0.0
 
