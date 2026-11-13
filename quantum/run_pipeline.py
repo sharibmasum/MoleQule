@@ -1,25 +1,27 @@
-"""End to end: build_hamiltonian -> map_to_qubits -> run_vqe, checked against FCI."""
+"""End to end: build_hamiltonian -> map_to_qubits -> run_vqe, checked against FCI.
 
-import numpy as np
-from qiskit import QuantumCircuit
-from qiskit.circuit.library import efficient_su2
+Run from the repo root:  python -m quantum.run_pipeline [H2]
+Qubit count and HF start state come from the molecule, not hardcoded.
+"""
+
+import sys
 
 from chem.chemistry import build_molecule, build_hamiltonian, classical_references
-from quantum.qubit_mapping import map_to_qubits
+from quantum.qubit_mapping import build_hf_ansatz, map_to_qubits
 from quantum.vqe import run_vqe
 
 TOL = 1.6e-3  # chemical accuracy, Ha
 SEEDS = list(range(20))
-mol = build_molecule("H2")
-qubit_op, e_nuc = map_to_qubits(build_hamiltonian(mol))
-_, _, fci = classical_references(mol)
-assert qubit_op.num_qubits == 4
 
-# HF start state: with qiskit-nature's Jordan-Wigner ordering, the occupied
-# orbital sits on qubits 0 (spin up) and 2 (spin down)
-ansatz = QuantumCircuit(4)
-ansatz.x([0, 2])
-ansatz.compose(efficient_su2(4, reps=2), inplace=True)
+name = sys.argv[1] if len(sys.argv) > 1 else "H2"
+mol = build_molecule(name)
+ham = build_hamiltonian(mol)
+qubit_op, e_nuc = map_to_qubits(ham)
+_, _, fci = classical_references(mol)
+print(f"{name}: {qubit_op.num_qubits} qubits")
+
+ansatz = build_hf_ansatz(ham["n_orbitals"], ham["n_electrons"], reps=2)
+assert ansatz.num_qubits == qubit_op.num_qubits
 
 worst = 0.0
 for seed in SEEDS:
