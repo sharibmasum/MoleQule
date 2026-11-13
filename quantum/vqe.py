@@ -51,6 +51,11 @@ if __name__ == "__main__":
     ansatz.x([1, 3])
     ansatz.compose(efficient_su2(4, reps=2), inplace=True)
 
+    # Ansatz 2: Alternative architecture (e.g., deeper reps or linear entanglement)
+    ansatz_2 = QuantumCircuit(4)
+    ansatz_2.x([1, 3])
+    ansatz_2.compose(efficient_su2(4, reps=3, entanglement='linear'), inplace=True)
+
     energy, history = run_vqe(H, ansatz, optimizer="L-BFGS-B", seed=42)
     exact = np.linalg.eigvalsh(H.to_matrix()).min()
     print(f"VQE energy  : {energy:.6f} Ha")
