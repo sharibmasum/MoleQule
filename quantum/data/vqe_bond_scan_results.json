@@ -113,6 +113,105 @@
       "error_ha": 0.0021877171347122193,
       "iterations": 500,
       "converged": false
+    },
+    {
+      "molecule": "LiH",
+      "bond_length_angstrom": 0.8,
+      "n_qubits": 12,
+      "seed": 42,
+      "final_energy": -7.629570067871837,
+      "exact_energy": -7.63416732932434,
+      "error_ha": 0.004597261452502721,
+      "iterations": 15038,
+      "converged": false
+    },
+    {
+      "molecule": "LiH",
+      "bond_length_angstrom": 1.0,
+      "n_qubits": 12,
+      "seed": 42,
+      "final_energy": -7.768515435443244,
+      "exact_energy": -7.7844602800312375,
+      "error_ha": 0.0159448445879935,
+      "iterations": 14308,
+      "converged": false
+    },
+    {
+      "molecule": "LiH",
+      "bond_length_angstrom": 1.2,
+      "n_qubits": 12,
+      "seed": 42,
+      "final_energy": -7.836612996889124,
+      "exact_energy": -7.852430853195915,
+      "error_ha": 0.015817856306791,
+      "iterations": 13943,
+      "converged": false
+    },
+    {
+      "molecule": "LiH",
+      "bond_length_angstrom": 1.4,
+      "n_qubits": 12,
+      "seed": 42,
+      "final_energy": -7.861428007025202,
+      "exact_energy": -7.878453652277161,
+      "error_ha": 0.01702564525195882,
+      "iterations": 15038,
+      "converged": false
+    },
+    {
+      "molecule": "LiH",
+      "bond_length_angstrom": 1.6,
+      "n_qubits": 12,
+      "seed": 42,
+      "final_energy": -7.86268949385203,
+      "exact_energy": -7.882324378883495,
+      "error_ha": 0.019634885031464933,
+      "iterations": 15038,
+      "converged": false
+    },
+    {
+      "molecule": "LiH",
+      "bond_length_angstrom": 1.8,
+      "n_qubits": 12,
+      "seed": 42,
+      "final_energy": -7.85078612182881,
+      "exact_energy": -7.874524024991316,
+      "error_ha": 0.023737903162505347,
+      "iterations": 15038,
+      "converged": false
+    },
+    {
+      "molecule": "LiH",
+      "bond_length_angstrom": 2.2,
+      "n_qubits": 12,
+      "seed": 42,
+      "final_energy": -7.837586266927481,
+      "exact_energy": -7.845683623197186,
+      "error_ha": 0.008097356269704648,
+      "iterations": 7884,
+      "converged": false
+    },
+    {
+      "molecule": "LiH",
+      "bond_length_angstrom": 2.6,
+      "n_qubits": 12,
+      "seed": 42,
+      "final_energy": -7.7779361407309,
+      "exact_energy": -7.817399927449448,
+      "error_ha": 0.039463786718547667,
+      "iterations": 6497,
+      "converged": false
+    },
+    {
+      "molecule": "LiH",
+      "bond_length_angstrom": 3.0,
+      "n_qubits": 12,
+      "seed": 42,
+      "final_energy": -7.779426659421119,
+      "exact_energy": -7.798843159502404,
+      "error_ha": 0.019416500081284482,
+      "iterations": 5475,
+      "converged": false
     }
   ]
 }
