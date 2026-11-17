@@ -1,0 +1,111 @@
+{
+  "description": "Classical cost scaling: determinant count, wall time, peak memory",
+  "machine": {
+    "timestamp_utc": "2026-11-17T01:38:40+00:00",
+    "platform": "macOS-15.7.3-arm64-arm-64bit-Mach-O",
+    "processor": "arm",
+    "cpu_count": 8,
+    "python": "3.14.0",
+    "pyscf": "2.15.0",
+    "numpy": "2.5.5",
+    "threads": 1,
+    "memory_method": "getrusage_maxrss",
+    "git_commit": "8e705d0"
+  },
+  "molecules": {
+    "H2": {
+      "bond_length_angstrom": 0.735,
+      "basis": "sto-3g",
+      "n_orb": 2,
+      "n_alpha": 1,
+      "n_beta": 1,
+      "n_det": 4,
+      "methods": {
+        "HF": {
+          "wall_s_median": 0.07098045900056604,
+          "wall_s_runs": [
+            0.154988,
+            0.07098,
+            0.070261
+          ],
+          "peak_mem_mb": 104.47,
+          "mem_delta_mb": 21.69,
+          "energy_ha": -1.1169989967540044,
+          "converged": true
+        },
+        "CCSD(T)": {
+          "wall_s_median": 0.017596125006093644,
+          "wall_s_runs": [
+            0.019695,
+            0.015969,
+            0.017596
+          ],
+          "peak_mem_mb": 105.47,
+          "mem_delta_mb": 0.59,
+          "energy_ha": -1.1373060357562261,
+          "converged": true
+        },
+        "FCI": {
+          "wall_s_median": 0.0003983750066254288,
+          "wall_s_runs": [
+            0.000828,
+            0.000398,
+            0.000397
+          ],
+          "peak_mem_mb": 104.72,
+          "mem_delta_mb": 0.12,
+          "energy_ha": -1.1373060357534008
+        }
+      },
+      "n_det_fci_vector": 4,
+      "n_det_matches_fci": true
+    },
+    "LiH": {
+      "bond_length_angstrom": 1.6,
+      "basis": "sto-3g",
+      "n_orb": 6,
+      "n_alpha": 2,
+      "n_beta": 2,
+      "n_det": 225,
+      "methods": {
+        "HF": {
+          "wall_s_median": 0.08040033299766947,
+          "wall_s_runs": [
+            0.0804,
+            0.080234,
+            0.080798
+          ],
+          "peak_mem_mb": 104.94,
+          "mem_delta_mb": 21.86,
+          "energy_ha": -7.86186476980865,
+          "converged": true
+        },
+        "CCSD(T)": {
+          "wall_s_median": 0.022346249999827705,
+          "wall_s_runs": [
+            0.022746,
+            0.02195,
+            0.022346
+          ],
+          "peak_mem_mb": 105.61,
+          "mem_delta_mb": 0.7,
+          "energy_ha": -7.882322256977653,
+          "converged": true
+        },
+        "FCI": {
+          "wall_s_median": 0.013013999996474013,
+          "wall_s_runs": [
+            0.013898,
+            0.012914,
+            0.013014
+          ],
+          "peak_mem_mb": 105.47,
+          "mem_delta_mb": 0.17,
+          "energy_ha": -7.882324378883491
+        }
+      },
+      "n_det_fci_vector": 225,
+      "n_det_matches_fci": true
+    }
+  }
+}
