@@ -36,7 +36,19 @@ python -c "import pyscf, qiskit; print('ok')"
 
 If that prints `ok`, you're set up.
 
-## 6. Working on an issue
+## 6. Run the tests
+
+From the repo root (not from inside `chem/`):
+
+```bash
+pytest
+```
+
+Everything should pass. Run this before opening a pull request. The old
+check scripts (`chem/validate_hamiltonian.py`, the asserts in
+`chem/chemistry.py`'s `__main__` block) have been replaced by `tests/`.
+
+## 7. Working on an issue
 
 ```bash
 git checkout main
