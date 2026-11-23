@@ -147,6 +147,9 @@ def hf_energy_from_integrals(ham):
 
 
 if __name__ == "__main__":
+    # Quick demo printout only. The correctness checks that used to live here
+    # are now pytest tests in tests/test_chemistry.py -- run `pytest` from the
+    # repo root instead of relying on this block.
     mol = build_molecule("H2", basis="sto-3g")
 
     hf_energy, ccsd_t_energy, exact_energy = classical_references(mol)
@@ -159,7 +162,4 @@ if __name__ == "__main__":
 
     print(f"CCSD(T) - FCI difference: {ccsd_t_energy - exact_energy:.12f} Ha")
 
-    assert hf_energy > ccsd_t_energy
-    assert abs(ccsd_t_energy - exact_energy) < 0.001
-
-    print("\nH2 benchmark passed!")
+    print("\n(Superseded as a check: run `pytest` from the repo root.)")
