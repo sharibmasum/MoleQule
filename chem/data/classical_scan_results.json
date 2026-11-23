@@ -1,0 +1,118 @@
+{
+  "H2": [
+    {
+      "bond_length_angstrom": 0.4,
+      "hf_energy_ha": -0.9043613941635389,
+      "ccsd_t_energy_ha": -0.9141497227610469,
+      "exact_energy_ha": -0.9141497046270843,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 0.5,
+      "hf_energy_ha": -1.042996274540095,
+      "ccsd_t_energy_ha": -1.0551598227014714,
+      "exact_energy_ha": -1.0551597944706248,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 0.6,
+      "hf_energy_ha": -1.1011282422677013,
+      "ccsd_t_energy_ha": -1.1162860777070074,
+      "exact_energy_ha": -1.11628600686954,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 0.735,
+      "hf_energy_ha": -1.1169989967540035,
+      "ccsd_t_energy_ha": -1.1373061933919701,
+      "exact_energy_ha": -1.1373060357534,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 0.9,
+      "hf_energy_ha": -1.091914041020057,
+      "ccsd_t_energy_ha": -1.1205602813028646,
+      "exact_energy_ha": -1.1205602812999882,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 1.1,
+      "hf_energy_ha": -1.0365388750291795,
+      "ccsd_t_energy_ha": -1.079192945018469,
+      "exact_energy_ha": -1.0791929449690745,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 1.4,
+      "hf_energy_ha": -0.9414806547077981,
+      "ccsd_t_energy_ha": -1.0154682493815022,
+      "exact_energy_ha": -1.015468249288245,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 1.8,
+      "hf_energy_ha": -0.8288481479269775,
+      "ccsd_t_energy_ha": -0.9618169541040493,
+      "exact_energy_ha": -0.9618169527925807,
+      "energy_ordering_ok": true
+    }
+  ],
+  "LiH": [
+    {
+      "bond_length_angstrom": 1.0,
+      "hf_energy_ha": -7.76736213574856,
+      "ccsd_t_energy_ha": -7.784459828319059,
+      "exact_energy_ha": -7.78446028003123,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 1.2,
+      "hf_energy_ha": -7.835615825556917,
+      "ccsd_t_energy_ha": -7.852429912983754,
+      "exact_energy_ha": -7.852430853195915,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 1.4,
+      "hf_energy_ha": -7.860538661021192,
+      "ccsd_t_energy_ha": -7.878452118928066,
+      "exact_energy_ha": -7.878453652277157,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 1.6,
+      "hf_energy_ha": -7.861864769808654,
+      "ccsd_t_energy_ha": -7.882322258364073,
+      "exact_energy_ha": -7.882324378883506,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 1.8,
+      "hf_energy_ha": -7.850018697166804,
+      "ccsd_t_energy_ha": -7.874521281197985,
+      "exact_energy_ha": -7.874524024991319,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 2.0,
+      "hf_energy_ha": -7.83090558463708,
+      "ccsd_t_energy_ha": -7.861084322135717,
+      "exact_energy_ha": -7.861087772481495,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 2.3,
+      "hf_energy_ha": -7.7958044838176335,
+      "ccsd_t_energy_ha": -7.838000791383644,
+      "exact_energy_ha": -7.838005002629249,
+      "energy_ordering_ok": true
+    },
+    {
+      "bond_length_angstrom": 2.6,
+      "hf_energy_ha": -7.758404399049609,
+      "ccsd_t_energy_ha": -7.817397781170735,
+      "exact_energy_ha": -7.8173999274494514,
+      "energy_ordering_ok": true
+    }
+  ]
+}
