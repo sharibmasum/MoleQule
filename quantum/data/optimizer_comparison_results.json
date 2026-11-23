@@ -1,0 +1,386 @@
+{
+  "H2_0.50A": {
+    "preset": "H2",
+    "bond_length": 0.5,
+    "n_qubits": 4,
+    "n_params": 24,
+    "n_starts": 16,
+    "maxiter": 2000,
+    "hf_energy": -1.042996274540095,
+    "fci_energy": -1.0551597944706248,
+    "optimizers": {
+      "COBYLA": [
+        {
+          "seed": 42,
+          "final_energy": -1.0543150191519486,
+          "error_ha": 0.0008447753186762164,
+          "error_mha": 0.8447753186762164,
+          "evals": 2000,
+          "elapsed_s": 113.27,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 100,
+          "final_energy": -1.0550626112881474,
+          "error_ha": 9.718318247742275e-05,
+          "error_mha": 0.09718318247742275,
+          "evals": 2000,
+          "elapsed_s": 118.48,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 2026,
+          "final_energy": -1.053970510624789,
+          "error_ha": 0.0011892838458358312,
+          "error_mha": 1.1892838458358312,
+          "evals": 2000,
+          "elapsed_s": 103.31,
+          "within_chem_acc": true
+        }
+      ],
+      "L-BFGS-B": [
+        {
+          "seed": 42,
+          "final_energy": -1.0551597931415897,
+          "error_ha": 1.3290351041916892e-09,
+          "error_mha": 1.3290351041916892e-06,
+          "evals": 900,
+          "elapsed_s": 70.82,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 100,
+          "final_energy": -1.0551597943390314,
+          "error_ha": 1.3159340284119025e-10,
+          "error_mha": 1.3159340284119025e-07,
+          "evals": 1100,
+          "elapsed_s": 78.63,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 2026,
+          "final_energy": -1.0551597931168077,
+          "error_ha": 1.3538170584581621e-09,
+          "error_mha": 1.3538170584581621e-06,
+          "evals": 1925,
+          "elapsed_s": 56.11,
+          "within_chem_acc": true
+        }
+      ]
+    }
+  },
+  "H2_0.735A_eq": {
+    "preset": "H2",
+    "bond_length": 0.735,
+    "n_qubits": 4,
+    "n_params": 24,
+    "n_starts": 16,
+    "maxiter": 2000,
+    "hf_energy": -1.1169989967540035,
+    "fci_energy": -1.1373060357534,
+    "optimizers": {
+      "COBYLA": [
+        {
+          "seed": 42,
+          "final_energy": -1.137305944820035,
+          "error_ha": 9.09333648380084e-08,
+          "error_mha": 9.09333648380084e-05,
+          "evals": 2000,
+          "elapsed_s": 126.05,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 100,
+          "final_energy": -1.137302921363259,
+          "error_ha": 3.114390140890322e-06,
+          "error_mha": 0.003114390140890322,
+          "evals": 2000,
+          "elapsed_s": 122.84,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 2026,
+          "final_energy": -1.1373047711918671,
+          "error_ha": 1.2645615328210624e-06,
+          "error_mha": 0.0012645615328210624,
+          "evals": 2000,
+          "elapsed_s": 127.97,
+          "within_chem_acc": true
+        }
+      ],
+      "L-BFGS-B": [
+        {
+          "seed": 42,
+          "final_energy": -1.1373060352907092,
+          "error_ha": 4.626907745830522e-10,
+          "error_mha": 4.626907745830522e-07,
+          "evals": 1900,
+          "elapsed_s": 71.74,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 100,
+          "final_energy": -1.137306035136048,
+          "error_ha": 6.173519473406941e-10,
+          "error_mha": 6.173519473406941e-07,
+          "evals": 1000,
+          "elapsed_s": 75.08,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 2026,
+          "final_energy": -1.137306034601516,
+          "error_ha": 1.1518839215796106e-09,
+          "error_mha": 1.1518839215796106e-06,
+          "evals": 1225,
+          "elapsed_s": 75.86,
+          "within_chem_acc": true
+        }
+      ]
+    }
+  },
+  "H2_1.50A": {
+    "preset": "H2",
+    "bond_length": 1.5,
+    "n_qubits": 4,
+    "n_params": 24,
+    "n_starts": 16,
+    "maxiter": 2000,
+    "hf_energy": -0.9108735545943865,
+    "fci_energy": -0.9981493534714101,
+    "optimizers": {
+      "COBYLA": [
+        {
+          "seed": 42,
+          "final_energy": -0.9981493513291821,
+          "error_ha": 2.1422279505856068e-09,
+          "error_mha": 2.1422279505856068e-06,
+          "evals": 590,
+          "elapsed_s": 98.44,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 100,
+          "final_energy": -0.9981493521741491,
+          "error_ha": 1.2972609653161271e-09,
+          "error_mha": 1.2972609653161271e-06,
+          "evals": 684,
+          "elapsed_s": 112.92,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 2026,
+          "final_energy": -0.9981493520645288,
+          "error_ha": 1.4068812781431461e-09,
+          "error_mha": 1.4068812781431461e-06,
+          "evals": 644,
+          "elapsed_s": 122.74,
+          "within_chem_acc": true
+        }
+      ],
+      "L-BFGS-B": [
+        {
+          "seed": 42,
+          "final_energy": -0.9981493532881238,
+          "error_ha": 1.8328627504615724e-10,
+          "error_mha": 1.8328627504615724e-07,
+          "evals": 1450,
+          "elapsed_s": 58.07,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 100,
+          "final_energy": -0.9981493530549341,
+          "error_ha": 4.1647596482619065e-10,
+          "error_mha": 4.1647596482619065e-07,
+          "evals": 800,
+          "elapsed_s": 70.45,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 2026,
+          "final_energy": -0.9981493529086904,
+          "error_ha": 5.627196486557295e-10,
+          "error_mha": 5.627196486557295e-07,
+          "evals": 1650,
+          "elapsed_s": 68.2,
+          "within_chem_acc": true
+        }
+      ]
+    }
+  },
+  "H2_2.50A_dissoc": {
+    "preset": "H2",
+    "bond_length": 2.5,
+    "n_qubits": 4,
+    "n_params": 24,
+    "n_starts": 16,
+    "maxiter": 2000,
+    "hf_energy": -0.7029435997235269,
+    "fci_energy": -0.9360549199556059,
+    "optimizers": {
+      "COBYLA": [
+        {
+          "seed": 42,
+          "final_energy": -0.933867194347118,
+          "error_ha": 0.0021877256084879004,
+          "error_mha": 2.1877256084879004,
+          "evals": 1568,
+          "elapsed_s": 148.4,
+          "within_chem_acc": false
+        },
+        {
+          "seed": 100,
+          "final_energy": -0.9338671138074961,
+          "error_ha": 0.002187806148109761,
+          "error_mha": 2.187806148109761,
+          "evals": 916,
+          "elapsed_s": 130.76,
+          "within_chem_acc": false
+        },
+        {
+          "seed": 2026,
+          "final_energy": -0.9338672019436554,
+          "error_ha": 0.0021877180119505013,
+          "error_mha": 2.1877180119505013,
+          "evals": 447,
+          "elapsed_s": 136.92,
+          "within_chem_acc": false
+        }
+      ],
+      "L-BFGS-B": [
+        {
+          "seed": 42,
+          "final_energy": -0.9338672030700508,
+          "error_ha": 0.00218771688555508,
+          "error_mha": 2.18771688555508,
+          "evals": 3200,
+          "elapsed_s": 70.87,
+          "within_chem_acc": false
+        },
+        {
+          "seed": 100,
+          "final_energy": -0.9360549185083806,
+          "error_ha": 1.4472252285457898e-09,
+          "error_mha": 1.4472252285457898e-06,
+          "evals": 1025,
+          "elapsed_s": 85.73,
+          "within_chem_acc": true
+        },
+        {
+          "seed": 2026,
+          "final_energy": -0.9360549196779198,
+          "error_ha": 2.7768609633938013e-10,
+          "error_mha": 2.7768609633938013e-07,
+          "evals": 2050,
+          "elapsed_s": 87.39,
+          "within_chem_acc": true
+        }
+      ]
+    }
+  },
+  "LiH_1.60A_eq": {
+    "preset": "LiH",
+    "bond_length": 1.6,
+    "n_qubits": 12,
+    "n_params": 48,
+    "n_starts": 4,
+    "maxiter": 150,
+    "hf_energy": -7.861864769808654,
+    "fci_energy": -7.882324378883495,
+    "optimizers": {
+      "COBYLA": [
+        {
+          "seed": 42,
+          "final_energy": -7.611116755432522,
+          "error_ha": 0.27120762345097305,
+          "error_mha": 271.2076234509731,
+          "evals": 150,
+          "elapsed_s": 22.75,
+          "within_chem_acc": false
+        },
+        {
+          "seed": 100,
+          "final_energy": -7.663202907714818,
+          "error_ha": 0.21912147116867686,
+          "error_mha": 219.12147116867686,
+          "evals": 150,
+          "elapsed_s": 22.08,
+          "within_chem_acc": false
+        }
+      ],
+      "L-BFGS-B": [
+        {
+          "seed": 42,
+          "final_energy": -7.861864760540038,
+          "error_ha": 0.02045961834345711,
+          "error_mha": 20.45961834345711,
+          "evals": 3185,
+          "elapsed_s": 326.62,
+          "within_chem_acc": false
+        },
+        {
+          "seed": 100,
+          "final_energy": -7.861864758849513,
+          "error_ha": 0.020459620033982162,
+          "error_mha": 20.459620033982162,
+          "evals": 3381,
+          "elapsed_s": 392.89,
+          "within_chem_acc": false
+        }
+      ]
+    }
+  },
+  "LiH_2.50A_stretch": {
+    "preset": "LiH",
+    "bond_length": 2.5,
+    "n_qubits": 12,
+    "n_params": 48,
+    "n_starts": 4,
+    "maxiter": 150,
+    "hf_energy": -7.770873669221905,
+    "fci_energy": -7.823723883467703,
+    "optimizers": {
+      "COBYLA": [
+        {
+          "seed": 42,
+          "final_energy": -7.60956210100563,
+          "error_ha": 0.21416178246207274,
+          "error_mha": 214.16178246207272,
+          "evals": 150,
+          "elapsed_s": 18.84,
+          "within_chem_acc": false
+        },
+        {
+          "seed": 100,
+          "final_energy": -7.559003295297621,
+          "error_ha": 0.26472058817008204,
+          "error_mha": 264.720588170082,
+          "evals": 150,
+          "elapsed_s": 17.62,
+          "within_chem_acc": false
+        }
+      ],
+      "L-BFGS-B": [
+        {
+          "seed": 42,
+          "final_energy": -7.770873632042382,
+          "error_ha": 0.05285025142532085,
+          "error_mha": 52.85025142532085,
+          "evals": 2548,
+          "elapsed_s": 369.9,
+          "within_chem_acc": false
+        },
+        {
+          "seed": 100,
+          "final_energy": -7.770873636866393,
+          "error_ha": 0.052850246601309436,
+          "error_mha": 52.850246601309436,
+          "evals": 2254,
+          "elapsed_s": 324.94,
+          "within_chem_acc": false
+        }
+      ]
+    }
+  }
+}
