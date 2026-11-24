@@ -1,0 +1,988 @@
+{
+  "tolerance_ha": 0.0016,
+  "optimizer": "L-BFGS-B",
+  "n_starts": 16,
+  "seeds": [
+    42,
+    100,
+    2026
+  ],
+  "molecules": {
+    "H2": {
+      "bond_lengths": {
+        "2.5": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -0.9338672019272138,
+              "error_ha": 0.002187718028392016,
+              "iterations": 85,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -0.9338672030726685,
+              "error_ha": 0.002187716882937396,
+              "iterations": 20,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -0.9338672025446293,
+              "error_ha": 0.002187717410976564,
+              "iterations": 79,
+              "converged": false
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -0.9360549176778108,
+              "error_ha": 2.2777950636765354e-09,
+              "iterations": 32,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -0.9360549115135637,
+              "error_ha": 8.442042176426412e-09,
+              "iterations": 70,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -0.9360549197994752,
+              "error_ha": 1.5613066395303576e-10,
+              "iterations": 157,
+              "converged": true
+            }
+          ]
+        },
+        "2.0": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -0.9486411111155519,
+              "error_ha": 1.0606333589180394e-09,
+              "iterations": 123,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -0.9372128329807929,
+              "error_ha": 0.011428279195392355,
+              "iterations": 19,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -0.9372128328353926,
+              "error_ha": 0.011428279340792713,
+              "iterations": 57,
+              "converged": false
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -0.948641108497529,
+              "error_ha": 3.678656268490954e-09,
+              "iterations": 100,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -0.9486411107841644,
+              "error_ha": 1.3920209429585384e-09,
+              "iterations": 142,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -0.9486411105324628,
+              "error_ha": 1.6437224914511717e-09,
+              "iterations": 106,
+              "converged": true
+            }
+          ]
+        },
+        "1.6": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -0.9834727276783766,
+              "error_ha": 1.3547967192550914e-09,
+              "iterations": 34,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -0.9834727287796827,
+              "error_ha": 2.5349056187451424e-10,
+              "iterations": 75,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -0.9834727227236353,
+              "error_ha": 6.309538003179682e-09,
+              "iterations": 36,
+              "converged": true
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -0.9834727284928357,
+              "error_ha": 5.403375524792864e-10,
+              "iterations": 51,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -0.9834727280524274,
+              "error_ha": 9.807459289135068e-10,
+              "iterations": 34,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -0.9834727284548415,
+              "error_ha": 5.783318268726134e-10,
+              "iterations": 84,
+              "converged": true
+            }
+          ]
+        },
+        "1.3": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -1.03518626459788,
+              "error_ha": 1.8363741638438569e-09,
+              "iterations": 40,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.0351862663275027,
+              "error_ha": 1.067514965313876e-10,
+              "iterations": 30,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.035186266353858,
+              "error_ha": 8.039613419441594e-11,
+              "iterations": 44,
+              "converged": true
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -1.0351862659514328,
+              "error_ha": 4.828213384655555e-10,
+              "iterations": 44,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.0351862660983664,
+              "error_ha": 3.3588776204851456e-10,
+              "iterations": 35,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.0351862663789926,
+              "error_ha": 5.526157309532209e-11,
+              "iterations": 34,
+              "converged": true
+            }
+          ]
+        },
+        "1.1": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -1.0791929448915882,
+              "error_ha": 7.748668373608325e-11,
+              "iterations": 50,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.0791929447766637,
+              "error_ha": 1.924111980855514e-10,
+              "iterations": 29,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.0791929447633444,
+              "error_ha": 2.057305437119794e-10,
+              "iterations": 48,
+              "converged": true
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -1.0791929443599626,
+              "error_ha": 6.09112316141136e-10,
+              "iterations": 54,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.0791929441571464,
+              "error_ha": 8.119285244134744e-10,
+              "iterations": 47,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.0791929443266668,
+              "error_ha": 6.424081266942494e-10,
+              "iterations": 51,
+              "converged": true
+            }
+          ]
+        },
+        "0.9": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -1.1205602810396433,
+              "error_ha": 2.603453008731549e-10,
+              "iterations": 38,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.1205602811579682,
+              "error_ha": 1.420203954438648e-10,
+              "iterations": 29,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.120560280594957,
+              "error_ha": 7.050315886658609e-10,
+              "iterations": 60,
+              "converged": true
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -1.120560280726555,
+              "error_ha": 5.734337449325722e-10,
+              "iterations": 34,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.1205602797807137,
+              "error_ha": 1.5192749280856788e-09,
+              "iterations": 47,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.1205602805890318,
+              "error_ha": 7.109568489482854e-10,
+              "iterations": 61,
+              "converged": true
+            }
+          ]
+        },
+        "0.735": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -1.1373060345132857,
+              "error_ha": 1.2401151217034112e-09,
+              "iterations": 56,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.1373060357404325,
+              "error_ha": 1.2968293106041529e-11,
+              "iterations": 77,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.1373060353074904,
+              "error_ha": 4.459104196996577e-10,
+              "iterations": 67,
+              "converged": true
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -1.1373060334862033,
+              "error_ha": 2.2671975408172784e-09,
+              "iterations": 79,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.137306035134408,
+              "error_ha": 6.189928569710901e-10,
+              "iterations": 48,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.1373060357142202,
+              "error_ha": 3.9180658717441474e-11,
+              "iterations": 55,
+              "converged": true
+            }
+          ]
+        },
+        "0.6": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -1.1162860046448657,
+              "error_ha": 2.2246746667065054e-09,
+              "iterations": 66,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.116286006489553,
+              "error_ha": 3.7998737489886025e-10,
+              "iterations": 82,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.1162860066148572,
+              "error_ha": 2.546831634475666e-10,
+              "iterations": 108,
+              "converged": true
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -1.1162860062764233,
+              "error_ha": 5.931171109807565e-10,
+              "iterations": 42,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.1162860058544752,
+              "error_ha": 1.0150651430507196e-09,
+              "iterations": 37,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.1162860060139388,
+              "error_ha": 8.556015895777591e-10,
+              "iterations": 39,
+              "converged": true
+            }
+          ]
+        },
+        "0.5": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -1.0551597928978416,
+              "error_ha": 1.5727832369805128e-09,
+              "iterations": 72,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.055159794342697,
+              "error_ha": 1.2792789050308784e-10,
+              "iterations": 84,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.0551597944148485,
+              "error_ha": 5.5776272489538314e-11,
+              "iterations": 76,
+              "converged": true
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -1.0551597937355661,
+              "error_ha": 7.350586805898729e-10,
+              "iterations": 42,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -1.0551597932037378,
+              "error_ha": 1.2668870397192222e-09,
+              "iterations": 47,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -1.0551597937873927,
+              "error_ha": 6.83232137532741e-10,
+              "iterations": 41,
+              "converged": true
+            }
+          ]
+        },
+        "0.4": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -0.9141497003605901,
+              "error_ha": 4.2664956012572475e-09,
+              "iterations": 54,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -0.9141497045311966,
+              "error_ha": 9.588907445845507e-11,
+              "iterations": 39,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -0.9141497038636102,
+              "error_ha": 7.634755050389685e-10,
+              "iterations": 73,
+              "converged": true
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -0.9141497035221398,
+              "error_ha": 1.1049459125445082e-09,
+              "iterations": 50,
+              "converged": true
+            },
+            {
+              "seed": 100,
+              "final_energy": -0.9141497042767228,
+              "error_ha": 3.5036284984357735e-10,
+              "iterations": 52,
+              "converged": true
+            },
+            {
+              "seed": 2026,
+              "final_energy": -0.9141497031988499,
+              "error_ha": 1.4282357518879962e-09,
+              "iterations": 56,
+              "converged": true
+            }
+          ]
+        }
+      },
+      "circuit_cost": {
+        "ansatz_1_su2_reps2": {
+          "n_qubits": 4,
+          "n_parameters": 24,
+          "gate_count": 31,
+          "two_qubit_gate_count": 6,
+          "depth": 11,
+          "gate_breakdown": {
+            "ry": 12,
+            "rz": 12,
+            "cx": 6,
+            "x": 1
+          }
+        },
+        "ansatz_2_su2_linear_reps3": {
+          "n_qubits": 4,
+          "n_parameters": 32,
+          "gate_count": 43,
+          "two_qubit_gate_count": 9,
+          "depth": 16,
+          "gate_breakdown": {
+            "ry": 16,
+            "rz": 16,
+            "cx": 9,
+            "x": 2
+          }
+        }
+      }
+    },
+    "LiH": {
+      "bond_lengths": {
+        "3.0": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -7.765309569970375,
+              "error_ha": 0.03353358953202523,
+              "iterations": 175,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.765248161325044,
+              "error_ha": 0.03359499817735667,
+              "iterations": 96,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.78129874986228,
+              "error_ha": 0.01754440964012005,
+              "iterations": 246,
+              "converged": false
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -7.781281110775041,
+              "error_ha": 0.01756204872735978,
+              "iterations": 143,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.781314897406995,
+              "error_ha": 0.017528262095405367,
+              "iterations": 139,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.783024700786704,
+              "error_ha": 0.015818458715695982,
+              "iterations": 272,
+              "converged": false
+            }
+          ]
+        },
+        "2.6": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -7.7847644275448244,
+              "error_ha": 0.03263549990461989,
+              "iterations": 189,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.758404376334606,
+              "error_ha": 0.05899555111483856,
+              "iterations": 71,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.784712429993047,
+              "error_ha": 0.0326874974563971,
+              "iterations": 182,
+              "converged": false
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -7.784778381939998,
+              "error_ha": 0.03262154550944629,
+              "iterations": 202,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.791567056847529,
+              "error_ha": 0.025832870601915303,
+              "iterations": 316,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.787602241245067,
+              "error_ha": 0.029797686204377172,
+              "iterations": 226,
+              "converged": false
+            }
+          ]
+        },
+        "2.2": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -7.807994360276053,
+              "error_ha": 0.03768926292112518,
+              "iterations": 47,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.815348929179645,
+              "error_ha": 0.03033469401753308,
+              "iterations": 190,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.817226687306157,
+              "error_ha": 0.02845693589102183,
+              "iterations": 157,
+              "converged": false
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -7.833370052147075,
+              "error_ha": 0.012313571050103889,
+              "iterations": 243,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.812278024234171,
+              "error_ha": 0.03340559896300732,
+              "iterations": 157,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.808000372620464,
+              "error_ha": 0.0376832505767144,
+              "iterations": 100,
+              "converged": false
+            }
+          ]
+        },
+        "1.8": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -7.850018687787958,
+              "error_ha": 0.02450533720335102,
+              "iterations": 39,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.869871676131678,
+              "error_ha": 0.004652348859631061,
+              "iterations": 245,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.850790698534191,
+              "error_ha": 0.023733326457117343,
+              "iterations": 179,
+              "converged": false
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -7.867538568068766,
+              "error_ha": 0.00698545692254271,
+              "iterations": 363,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.852601590967233,
+              "error_ha": 0.021922434024075343,
+              "iterations": 331,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.850019013235788,
+              "error_ha": 0.024505011755520556,
+              "iterations": 155,
+              "converged": false
+            }
+          ]
+        },
+        "1.6": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -7.861864759203065,
+              "error_ha": 0.020459619680430308,
+              "iterations": 43,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.878405027356696,
+              "error_ha": 0.003919351526798565,
+              "iterations": 102,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.862689276293852,
+              "error_ha": 0.019635102589642628,
+              "iterations": 133,
+              "converged": false
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -7.86355588945047,
+              "error_ha": 0.018768489433025337,
+              "iterations": 128,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.8635525121755405,
+              "error_ha": 0.018771866707954388,
+              "iterations": 246,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.861864715464923,
+              "error_ha": 0.020459663418572305,
+              "iterations": 101,
+              "converged": false
+            }
+          ]
+        },
+        "1.4": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -7.8605386591136455,
+              "error_ha": 0.017914993163504533,
+              "iterations": 43,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.874882143177565,
+              "error_ha": 0.003571509099584702,
+              "iterations": 108,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.861438480229166,
+              "error_ha": 0.01701517204798364,
+              "iterations": 145,
+              "converged": false
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -7.861900675422495,
+              "error_ha": 0.016552976854654844,
+              "iterations": 148,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.86054170246169,
+              "error_ha": 0.01791194981545985,
+              "iterations": 63,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.860552271325949,
+              "error_ha": 0.017901380951201418,
+              "iterations": 122,
+              "converged": false
+            }
+          ]
+        },
+        "1.2": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -7.835615810962305,
+              "error_ha": 0.01681504223360264,
+              "iterations": 44,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.837006366902398,
+              "error_ha": 0.015424486293509787,
+              "iterations": 181,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.836614081784698,
+              "error_ha": 0.01581677141120963,
+              "iterations": 139,
+              "converged": false
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -7.847583339688858,
+              "error_ha": 0.004847513507050039,
+              "iterations": 169,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.835626184051397,
+              "error_ha": 0.016804669144510953,
+              "iterations": 60,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.835753797301815,
+              "error_ha": 0.01667705589409252,
+              "iterations": 264,
+              "converged": false
+            }
+          ]
+        },
+        "1.0": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -7.767362127078521,
+              "error_ha": 0.017098152952705448,
+              "iterations": 52,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.7686020296798075,
+              "error_ha": 0.0158582503514193,
+              "iterations": 204,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.768520103698363,
+              "error_ha": 0.015940176332863487,
+              "iterations": 130,
+              "converged": false
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -7.779468351945682,
+              "error_ha": 0.004991928085544828,
+              "iterations": 186,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.76738919655885,
+              "error_ha": 0.01707108347237707,
+              "iterations": 121,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.77955627058052,
+              "error_ha": 0.004904009450706681,
+              "iterations": 289,
+              "converged": false
+            }
+          ]
+        },
+        "0.8": {
+          "ansatz_1_su2_reps2": [
+            {
+              "seed": 42,
+              "final_energy": -7.615770143180825,
+              "error_ha": 0.018397186143515043,
+              "iterations": 36,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.61726858442041,
+              "error_ha": 0.016898744903929952,
+              "iterations": 119,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.617267927134719,
+              "error_ha": 0.016899402189620716,
+              "iterations": 119,
+              "converged": false
+            }
+          ],
+          "ansatz_2_su2_linear_reps3": [
+            {
+              "seed": 42,
+              "final_energy": -7.628505673938669,
+              "error_ha": 0.005661655385670983,
+              "iterations": 174,
+              "converged": false
+            },
+            {
+              "seed": 100,
+              "final_energy": -7.615825955970662,
+              "error_ha": 0.018341373353678136,
+              "iterations": 271,
+              "converged": false
+            },
+            {
+              "seed": 2026,
+              "final_energy": -7.617281647488884,
+              "error_ha": 0.016885681835455912,
+              "iterations": 263,
+              "converged": false
+            }
+          ]
+        }
+      },
+      "circuit_cost": {
+        "ansatz_1_su2_reps2": {
+          "n_qubits": 12,
+          "n_parameters": 72,
+          "gate_count": 100,
+          "two_qubit_gate_count": 22,
+          "depth": 19,
+          "gate_breakdown": {
+            "ry": 36,
+            "rz": 36,
+            "cx": 22,
+            "x": 6
+          }
+        },
+        "ansatz_2_su2_linear_reps3": {
+          "n_qubits": 12,
+          "n_parameters": 96,
+          "gate_count": 133,
+          "two_qubit_gate_count": 33,
+          "depth": 24,
+          "gate_breakdown": {
+            "ry": 48,
+            "rz": 48,
+            "cx": 33,
+            "x": 4
+          }
+        }
+      }
+    }
+  }
+}
