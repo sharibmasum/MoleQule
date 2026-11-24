@@ -4,9 +4,10 @@ import json
 from pathlib import Path
 
 import numpy as np
-from qiskit import QuantumCircuit
+from qiskit import QuantumCircuit, transpile
 from qiskit.circuit.library import efficient_su2
 from qiskit.quantum_info import SparsePauliOp, Statevector
+from qiskit_nature.second_q.circuit.library import UCCSD, HartreeFock
 from qiskit_nature.second_q.hamiltonians import ElectronicEnergy
 from qiskit_nature.second_q.mappers import JordanWignerMapper
 
@@ -67,6 +68,33 @@ def build_hf_ansatz(n_orbitals, n_electrons, reps=2, entanglement="reverse_linea
         ansatz.x(start_qubits)
     ansatz.compose(variational, inplace=True)
     return ansatz
+
+
+def build_uccsd_ansatz(n_orbitals, n_electrons):
+    """UCCSD ansatz (HF reference + single/double excitations), pre-transpiled to basis gates.
+
+    Unlike build_hf_ansatz's hardware-efficient efficient_su2 circuit, UCCSD is
+    chemistry-motivated: at all-zero amplitudes it IS the HF state (qiskit-nature's
+    own HartreeFock as the initial_state), and its excitation operators span the
+    same single/double-excitation space that makes CCSD(T) essentially exact for
+    H2 and LiH in STO-3G (see chem/data/classical_scan_results.json). That makes
+    it reliably reach chemical accuracy from the HF start with zero random
+    restarts, where efficient_su2 plateaus well short of it on LiH (MOLEQ-28).
+
+    Transpiling to a fixed gate set once, here, matters a lot: StatevectorEstimator
+    re-synthesizes UCCSD's unbound PauliEvolutionGate instructions from scratch on
+    every call otherwise (~100x slower -- seconds per energy evaluation instead
+    of milliseconds), which makes optimization impractically slow.
+    """
+    n_occ = n_electrons // 2
+    mapper = JordanWignerMapper()
+    ansatz = UCCSD(
+        num_spatial_orbitals=n_orbitals,
+        num_particles=(n_occ, n_occ),
+        qubit_mapper=mapper,
+        initial_state=HartreeFock(n_orbitals, (n_occ, n_occ), mapper),
+    )
+    return transpile(ansatz, basis_gates=["rx", "ry", "rz", "cx", "x"], optimization_level=1)
 
 
 def load_tutorial_hamiltonian():
