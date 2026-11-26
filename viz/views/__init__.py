@@ -1,0 +1,20 @@
+"""View registry for the dashboard shell.
+
+Each view is a function render(data, molecule, ansatz) that draws into the
+current Streamlit page. To add a view (VZ-02..05): write it in its own module
+in this package and replace its placeholder entry in VIEWS below. The shell
+(viz/app.py) never needs to change.
+"""
+
+from functools import partial
+
+from viz.views.overview import render as overview
+from viz.views.placeholder import render as placeholder
+
+VIEWS = {
+    "Overview": overview,
+    "Potential-energy curves": partial(placeholder, ticket="VZ-02 (MOLEQ-51)"),
+    "Accuracy gap": partial(placeholder, ticket="VZ-03 (MOLEQ-52)"),
+    "Convergence & circuit cost": partial(placeholder, ticket="VZ-04 (MOLEQ-53)"),
+    "3D molecule & circuit": partial(placeholder, ticket="VZ-05 (MOLEQ-54)"),
+}
