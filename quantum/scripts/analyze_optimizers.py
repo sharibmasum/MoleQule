@@ -1,14 +1,14 @@
 """Generate quantum/OPTIMIZER_COMPARISON.md from optimizer_comparison_results.json.
 
 Run from repo root:
-    python -m quantum.analyze_optimizers
+    python -m quantum.scripts.analyze_optimizers
 """
 
 import json
 from pathlib import Path
 
-RESULTS_PATH = Path(__file__).parent / "data" / "optimizer_comparison_results.json"
-REPORT_PATH = Path(__file__).parent / "OPTIMIZER_COMPARISON.md"
+RESULTS_PATH = Path(__file__).parent.parent / "data" / "optimizer_comparison_results.json"
+REPORT_PATH = Path(__file__).parent.parent.parent / "docs" / "OPTIMIZER_COMPARISON.md"
 
 
 def analyze():
@@ -60,7 +60,7 @@ def analyze():
         "uses finite-difference gradients (more function evaluations per iteration, high precision on smooth noiseless landscapes), "
         "whereas `COBYLA` is derivative-free (fewer evaluations per step, can stall early in higher-dimensional parameter spaces like LiH).",
         "- **Restart Strategy Notes:** Document any bond length or LiH point that required more restarts (`n_starts`) "
-        "or a different `narrow_every` ratio, and confirm `python -m quantum.run_pipeline` still passes all 20 H2 seeds.",
+        "or a different `narrow_every` ratio, and confirm `python -m quantum.scripts.run_pipeline` still passes all 20 H2 seeds.",
     ])
 
     REPORT_PATH.write_text("\n".join(lines) + "\n")

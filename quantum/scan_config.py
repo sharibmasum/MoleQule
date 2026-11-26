@@ -4,7 +4,7 @@ Everything that both scripts must agree on lives here: the scan grids, seeds,
 tolerance, how the Hartree-Fock start state is prepared for any qubit count,
 and how circuit cost is measured.
 
-Run the scripts from the repo root, e.g.  python -m quantum.run_scan
+Run the scripts from the repo root, e.g.  python -m quantum.scripts.run_scan
 """
 
 import os
@@ -12,7 +12,7 @@ from pathlib import Path
 
 TOL = 1.6e-3  # chemical accuracy, Ha
 
-# MOLEQ-29: the same three seeds as quantum/compare_ansatzes.py.
+# MOLEQ-29: the same three seeds as quantum/scripts/compare_ansatzes.py.
 COMPARE_SEEDS = [42, 100, 2026]
 COMPARE_N_STARTS = 16
 

@@ -4,7 +4,7 @@ For each molecule: the mapped operator has 2 * n_orbitals qubits, the HF-occupie
 qubits match qiskit-nature's own HartreeFock circuit, and the ansatz at all-zero
 angles gives exactly classical_references()'s HF energy. No VQE optimization runs.
 
-Run from the repo root:  python -m quantum.check_hf_state
+Run from the repo root:  python -m quantum.scripts.check_hf_state
 """
 
 import numpy as np

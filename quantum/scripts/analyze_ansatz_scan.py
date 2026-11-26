@@ -1,7 +1,7 @@
 """MOLEQ-29: turn quantum/data/vqe_ansatz_scan_results.json into a written comparison.
 
 Regenerates quantum/ANSATZ_SCAN_COMPARISON.md from the committed results file,
-extending quantum/analyze_results.py's single-bond-length H2 comparison to the
+extending quantum/scripts/analyze_results.py's single-bond-length H2 comparison to the
 full H2 + LiH bond-length scan, with each ansatz's circuit cost alongside it.
 """
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from quantum.scan_config import ANSATZ_1, ANSATZ_2, ANSATZ_SCAN_RESULTS_PATH, TOL
 
-REPORT_PATH = Path(__file__).parent / "ANSATZ_SCAN_COMPARISON.md"
+REPORT_PATH = Path(__file__).parent.parent.parent / "docs" / "ANSATZ_SCAN_COMPARISON.md"
 
 
 def _summarize_ansatz(bond_lengths, name):

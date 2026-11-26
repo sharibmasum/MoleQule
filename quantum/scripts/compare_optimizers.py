@@ -1,7 +1,7 @@
 """Compare COBYLA vs L-BFGS-B and validate the restart strategy across H2 scan & LiH.
 
 Run from repo root:
-    python -m quantum.compare_optimizers
+    python -m quantum.scripts.compare_optimizers
 """
 
 import json
@@ -18,7 +18,7 @@ from quantum.vqe import run_vqe
 TOL = 1.6e-3  # chemical accuracy (Ha)
 SEEDS = [42, 100, 2026]
 OPTIMIZERS = ["COBYLA", "L-BFGS-B"]
-RESULTS_PATH = Path(__file__).parent / "data" / "optimizer_comparison_results.json"
+RESULTS_PATH = Path(__file__).parent.parent / "data" / "optimizer_comparison_results.json"
 
 # Test suite: H2 equilibrium + compressed/stretched + LiH equilibrium/stretched
 # LiH in STO-3G is 12 qubits, so we cap n_starts, maxiter, and seeds to keep
