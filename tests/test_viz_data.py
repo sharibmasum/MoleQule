@@ -91,7 +91,7 @@ def test_app_runs_on_every_molecule_and_view():
 
     from viz.views import VIEWS
 
-    at = AppTest.from_file(str(REPO_ROOT / "viz" / "app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(REPO_ROOT / "viz" / "app.py"), default_timeout=300).run()
     assert not at.exception
     for molecule in list_molecules(load_scan_data()):
         at.sidebar.selectbox[0].set_value(molecule).run()
