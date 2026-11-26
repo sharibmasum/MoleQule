@@ -60,3 +60,20 @@ SN-02 (PRD §9.2) gets added here when it exists.
 `tests/test_viz_data.py`: molecule discovery is data-driven, a new molecule's
 rows become selectable with no code change, flagged runs are kept, missing files
 don't crash, and the app renders every molecule × view without errors.
+
+## Potential-energy curves (VZ-02, `viz/views/pes.py`)
+
+HF, CCSD(T) and FCI (dotted, the reference) as lines; VQE's best run per point
+as markers. A point whose best run missed chemical accuracy is a red X and is
+listed in the legend as flagged (NFR-02). The slider picks a scan point and
+shows each method's energy and its offset from FCI in mHa underneath; the
+caption states the reference and tolerance (NFR-03).
+
+- `pes_series(points)` is the pure data-prep step (tested in
+  `tests/test_viz_pes.py`); reuse it for the VZ-06 static export.
+- "Best run" = lowest final energy across seeds; the flag follows that run.
+- x-axis reads "ring-side length" when rows carry `geometry_kind: "square"`
+  (H4, PRD §9.1), "bond length" otherwise.
+- Where the classical and VQE grids don't line up (H2 today: classical has
+  1.4/1.8, VQE has 1.3/1.6), each curve just has its own points; nothing is
+  interpolated.
