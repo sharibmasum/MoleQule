@@ -3,9 +3,9 @@
 Runs both through the shared run_vqe() (quantum/vqe.py) so the comparison
 exercises the real VQE loop rather than a reimplementation of it. Saves
 final energy + convergence history for each (ansatz, seed) to a committed
-JSON file; quantum/analyze_results.py turns that into the written summary.
+JSON file; quantum/scripts/analyze_results.py turns that into the written summary.
 
-Run from the repo root:  python -m quantum.compare_ansatzes [H2|LiH]   (default H2)
+Run from the repo root:  python -m quantum.scripts.compare_ansatzes [H2|LiH]   (default H2)
 Qubit count and HF start state come from the molecule (MOLEQ-27), not hardcoded.
 """
 
@@ -21,7 +21,7 @@ TOL = 1.6e-3  # chemical accuracy, Ha
 SEEDS = [42, 100, 2026]
 
 MOLECULE = sys.argv[1] if len(sys.argv) > 1 else "H2"
-DATA_DIR = Path(__file__).parent / "data"
+DATA_DIR = Path(__file__).parent.parent / "data"
 RESULTS_PATH = DATA_DIR / (
     "vqe_ansatz_comparison_results.json" if MOLECULE == "H2"
     else f"vqe_ansatz_comparison_results_{MOLECULE}.json"

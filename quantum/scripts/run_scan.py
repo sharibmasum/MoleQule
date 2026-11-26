@@ -21,9 +21,9 @@ A point that still misses chemical accuracy is FLAGGED in the results
 the rest. The script still exits non-zero when anything is flagged.
 
 Usage (from the repo root):
-    python -m quantum.run_scan                      # everything
-    python -m quantum.run_scan --molecules LiH       # one molecule
-    python -m quantum.run_scan --resume              # skip points already in the results file
+    python -m quantum.scripts.run_scan                      # everything
+    python -m quantum.scripts.run_scan --molecules LiH       # one molecule
+    python -m quantum.scripts.run_scan --resume              # skip points already in the results file
 """
 
 import argparse

@@ -1,6 +1,6 @@
 """End to end: build_hamiltonian -> map_to_qubits -> run_vqe, checked against FCI.
 
-Run from the repo root:  python -m quantum.run_pipeline [H2]
+Run from the repo root:  python -m quantum.scripts.run_pipeline [H2]
 Qubit count and HF start state come from the molecule, not hardcoded.
 """
 

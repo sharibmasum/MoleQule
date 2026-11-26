@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from qubit_mapping import DEFAULT_H2_PATH, load_hamiltonian
+from quantum.qubit_mapping import DEFAULT_H2_PATH, load_hamiltonian
 
 H = load_hamiltonian(DEFAULT_H2_PATH)
 lowest = np.linalg.eigvalsh(H.to_matrix()).min()

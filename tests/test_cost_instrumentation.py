@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-import cost_instrumentation as ci
+from chem import cost_instrumentation as ci
 
 
 @pytest.mark.parametrize(

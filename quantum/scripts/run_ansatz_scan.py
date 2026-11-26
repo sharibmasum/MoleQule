@@ -1,4 +1,4 @@
-"""MOLEQ-29: extend the ansatz comparison (quantum/compare_ansatzes.py) to the full
+"""MOLEQ-29: extend the ansatz comparison (quantum/scripts/compare_ansatzes.py) to the full
 H2 + LiH bond-length scan, and record each ansatz's circuit cost (qubit count,
 gate count, depth) on both molecules.
 
@@ -18,8 +18,8 @@ which of these two particular ansatzes is cheaper/converges faster, not
 whether either one is "good enough" to ship.
 
 Usage (from the repo root):
-    python -m quantum.run_ansatz_scan
-    python -m quantum.run_ansatz_scan --molecules LiH
+    python -m quantum.scripts.run_ansatz_scan
+    python -m quantum.scripts.run_ansatz_scan --molecules LiH
 """
 
 import argparse

@@ -7,8 +7,8 @@ the written comparison can't drift out of sync with the data it describes.
 import json
 from pathlib import Path
 
-RESULTS_PATH = Path(__file__).parent / "data" / "vqe_ansatz_comparison_results.json"
-REPORT_PATH = Path(__file__).parent / "ANSATZ_COMPARISON.md"
+RESULTS_PATH = Path(__file__).parent.parent / "data" / "vqe_ansatz_comparison_results.json"
+REPORT_PATH = Path(__file__).parent.parent.parent / "docs" / "ANSATZ_COMPARISON.md"
 
 
 def summarize(data):
