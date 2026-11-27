@@ -77,3 +77,28 @@ caption states the reference and tolerance (NFR-03).
 - Where the classical and VQE grids don't line up (H2 today: classical has
   1.4/1.8, VQE has 1.3/1.6), each curve just has its own points; nothing is
   interpolated.
+
+## 3D molecule + ansatz circuit (VZ-05, `viz/views/molecule_circuit.py`)
+
+Left: the molecule at the selected bond length in 3D (Plotly), built with
+`chem.chemistry.build_molecule` (PySCF geometry only, no SCF), with bond
+lengths labelled. Right: the ansatz circuit the scans actually run, built by
+the project's own builders (`build_uccsd_ansatz`, `scan_config.build_ansatzes`),
+drawn with Qiskit's matplotlib drawer, plus `circuit_cost()` figures (qubits,
+parameters, gates/CX, depth).
+
+- Bonds are drawn between nearest-neighbour atoms (within 5% of the shortest
+  distance), so diatomics, the H4 square and the H6 chain all work without
+  per-molecule code. New molecules only need a `build_molecule` preset that
+  accepts `bond_length` (KO-01).
+- The circuit doesn't depend on bond length; only the optimized parameter values do.
+- Circuits over 60 instructions are drawn truncated and labelled ("first 60 of
+  2,925" for LiH UCCSD); the cost metrics always describe the full circuit.
+- To show a new ansatz (e.g. ADAPT-VQE), add its builder to `build_circuit`.
+- **Gotcha:** building a qiskit-nature UCCSD circuit on one thread and then
+  `efficient_su2` on another segfaults the process (qiskit 2.6 / qiskit-nature
+  0.8), and Streamlit reruns on a new thread every time. All circuit work goes
+  through one dedicated thread (`_QISKIT_THREAD`); keep it that way.
+- Needs `pylatexenc` (in requirements) for Qiskit's matplotlib drawer.
+- Drawing is cached per (ansatz, orbitals, electrons), so it's slow only the
+  first time (~1 s; a few seconds for LiH).
