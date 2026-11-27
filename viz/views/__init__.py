@@ -10,6 +10,7 @@ from functools import partial
 
 from viz.views.energy_curve import render as potential_energy_curves
 from viz.views.overview import render as overview
+from viz.views.molecule_circuit import render as molecule_circuit
 from viz.views.placeholder import render as placeholder
 
 VIEWS = {
@@ -17,5 +18,5 @@ VIEWS = {
     "Potential-energy curves": potential_energy_curves,
     "Accuracy gap": partial(placeholder, ticket="VZ-03 (MOLEQ-52)"),
     "Convergence & circuit cost": partial(placeholder, ticket="VZ-04 (MOLEQ-53)"),
-    "3D molecule & circuit": partial(placeholder, ticket="VZ-05 (MOLEQ-54)"),
+    "3D molecule & circuit": molecule_circuit,
 }

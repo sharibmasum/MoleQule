@@ -150,6 +150,20 @@ def test_missing_scan_files_load_as_empty(tmp_path):
     assert all(path is None for path in data.sources.values())
 
 
+def test_app_runs_on_every_molecule_and_view():
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    from viz.views import VIEWS
+
+    at = AppTest.from_file(str(REPO_ROOT / "viz" / "app.py"), default_timeout=300).run()
+    assert not at.exception
+    for molecule in list_molecules(load_scan_data()):
+        at.sidebar.selectbox[0].set_value(molecule).run()
+        for view in VIEWS:
+            at.sidebar.radio[0].set_value(view).run()
+            assert not at.exception, (molecule, view)
+            
 def test_circuit_cost_returns_none_when_absent():
     data = load_scan_data()
     assert circuit_cost(data, "H2", "uccsd") is None
