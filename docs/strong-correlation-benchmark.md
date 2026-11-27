@@ -28,3 +28,50 @@ The existing UCCSD pipeline (`python -m quantum.scripts.run_scan --molecules H4 
 | H₆ | 12 | 117 | 4/7 | 3/7 | 1.5, 1.8, 2.0 | 12.321 |
 
 Measured maximum VQE errors against exact FCI are **20.803 mHa** for H₄ (at 0.6 Å) and **12.321 mHa** for H₆ (at 2.0 Å). These misses are data, not reasons to remove rows. The next step (`SN-02` → `AA-01`, Gate P2-3) compares these errors side by side with CCSD(T) and evaluates UCCSD's failure rate against the team's pre-set threshold to decide whether to trigger the ADAPT-VQE fallback (`AA-02`).
+
+## CCSD(T)-vs-VQE comparison (`SN-02`)
+
+Regenerate the report and four static error plots from the saved scans:
+
+```bash
+python -m quantum.scripts.generate_comparison_report
+```
+
+The generator reads only `chem/data/classical_scan_results.json`,
+`quantum/data/vqe_bond_scan_results.json`, and (when present)
+`chem/data/classical_costs.json`. It joins rows by molecule and bond length
+rounded to six decimal places, checks the classical and VQE FCI energies agree
+within `1e-8 Ha` on every matched point, and compares only overlapping H₂/LiH
+lengths. The H₄/H₆ grids must match exactly, so a missing point fails the run
+rather than disappearing silently. A missing CCSD(T) energy stays in the point
+report with a null error and `ccsd_t_converged: false`.
+
+The JSON is written to `quantum/data/comparison_report.json`; each per-molecule
+PNG plots absolute VQE and CCSD(T) errors against exact FCI in mHa, marks the
+1.6 mHa chemical-accuracy threshold, distinguishes unconverged VQE points, and
+prints the FCI reference and honest-framing note on the figure. The report's
+`gap_observed` is true for H₄/H₆ only when at least one matched point has a
+CCSD(T)-minus-VQE absolute-error difference greater than 1.6 mHa. H₂/LiH remain
+explicitly false as the PRD §3 calibration baseline. The maximum-gap bond length
+is null when no such gap is observed.
+
+| Molecule | Matched points | Max `|CCSD(T) − FCI|` (mHa) | Max `|VQE − FCI|` (mHa) | Gap observed | Max-gap length (Å) | `N_det` |
+|---|---:|---:|---:|---|---:|---:|
+| H₂ | 6 | 0.000158 | 1.34 × 10⁻¹⁰ | false (calibration) | — | 4 |
+| LiH | 6 | 0.002744 | 0.05281 | false (calibration) | — | 225 |
+| H₄ | 7 | 19.812 | 20.803 | true | 2.0 | 36 |
+| H₆ | 7 | 129.512 | 12.321 | true | 2.0 | 400 |
+
+The H₂/LiH scans show no meaningful gap: both methods are well within the
+1.6 mHa threshold on the matched points. For H₄ the largest gap is at 2.0 Å;
+CCSD(T)'s error is 19.648 mHa there versus VQE's 3.220 mHa. For H₆ the largest
+gap is at 2.0 Å; CCSD(T)'s error is 129.512 mHa versus VQE's 12.321 mHa. These
+are simulator accuracy comparisons, not evidence that VQE is more accurate at
+every geometry: for example, H₄'s largest VQE error is 20.803 mHa at 0.6 Å.
+
+The available classical-cost JSON contains measured determinant counts and FCI
+timings for H₂/LiH only. H₄/H₆ determinant dimensions (36/400) are computed
+from their saved qubit counts and neutral hydrogen electron counts; no missing
+timings are invented. FCI is still solved directly in these small spaces. This
+benchmark demonstrates algorithm accuracy on a classical simulator, **not
+quantum hardware advantage**: exact FCI is cheap at these system sizes.
