@@ -25,9 +25,16 @@ def default_workers():
 # Bond lengths in Angstrom. Both grids include the preset equilibrium length
 # (H2 0.735, LiH 1.6) plus compressed and stretched points out to near dissociation.
 # Changing a grid is a team decision (see MOLEQ-29's note on scan density).
+# Use the classical grid for the new molecules so point-to-point comparisons
+# use exactly the same geometries in both pipelines. Keep the established
+# H2/LiH VQE grids unchanged.
+from chem.chemistry import SCAN_LENGTHS
+
 BOND_LENGTHS = {
     "H2": [0.4, 0.5, 0.6, 0.735, 0.9, 1.1, 1.3, 1.6, 2.0, 2.5],
     "LiH": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.2, 2.6, 3.0],
+    "H4": SCAN_LENGTHS["H4"],
+    "H6": SCAN_LENGTHS["H6"],
 }
 
 DATA_DIR = Path(__file__).parent / "data"

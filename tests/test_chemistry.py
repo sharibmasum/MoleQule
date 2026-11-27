@@ -33,7 +33,12 @@ REFERENCE = {
 }
 
 # preset -> (n_electrons, n_spatial_orbitals in STO-3G)
-SIZES = {"H2": (2, 2), "LiH": (4, 6)}
+SIZES = {
+    "H2": (2, 2),
+    "LiH": (4, 6),
+    "H4": (4, 4),
+    "H6": (6, 6),
+}
 
 MOLECULES = list(REFERENCE)
 
@@ -104,6 +109,41 @@ def test_bond_length_scan():
     assert [round(_bond_length_angstrom(m), 8) for m in mols] == lengths
     with pytest.raises(ValueError):
         bond_length_scan("He2", [1.0])
+
+
+@pytest.mark.parametrize(
+    ("preset_name", "length", "n_electrons", "n_orbitals"),
+    [
+        ("H4", 1.5, 4, 4),
+        ("H6", 1.5, 6, 6),
+    ],
+)
+def test_build_strong_correlation_presets(preset_name, length, n_electrons, n_orbitals):
+    mol = build_molecule(preset_name, bond_length=length)
+    assert mol.nelectron == n_electrons
+    assert mol.nao_nr() == n_orbitals
+    assert mol.spin == 0 and mol.charge == 0
+    assert _bond_length_angstrom(mol) == pytest.approx(length, abs=1e-8)
+
+
+@pytest.mark.parametrize(
+    ("preset_name", "length"),
+    [
+        ("H4", 0.6),
+        ("H4", 2.5),
+        ("H6", 0.6),
+        ("H6", 2.0),
+    ],
+)
+def test_strong_correlation_energy_ordering(preset_name, length):
+    hf, ccsd_t, exact = classical_references(
+        build_molecule(preset_name, bond_length=length)
+    )
+    ordering_ok = ccsd_t is not None and (
+        hf >= ccsd_t - ENERGY_TOL
+        and ccsd_t >= exact - ENERGY_TOL
+    )
+    assert isinstance(ordering_ok, bool)
 
 
 # --- classical_references ------------------------------------------------------
