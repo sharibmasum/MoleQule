@@ -1,7 +1,8 @@
 # Visualization dashboard (`viz/`)
 
-PRD EP-5, FR-39–44. This doc covers the shell and data layer (VZ-01); each view
-ticket (VZ-02..06) adds its own section below when it lands.
+PRD EP-5, FR-39–44. This doc covers the shell and data layer (VZ-01), plus the
+potential-energy curve view (VZ-02); later view tickets add their own sections
+when they land.
 
 ## Run it
 
@@ -57,6 +58,22 @@ Implement `render(data, molecule, ansatz)` in a module under `viz/views/`, then
 import it and register it in `viz/views/__init__.py`. Keep the signature so the
 shell can call every view uniformly. Read existing values through the data API;
 do not recompute chemistry or change the scan/report JSON schema.
+
+## Potential-energy curves (VZ-02)
+
+`viz/views/energy_curve.py` joins the selected molecule's saved classical
+references and VQE runs using `scan_points()`. It plots HF, CCSD(T), exact FCI,
+and VQE energy against the scan grid. Square geometries use a ring-side-length
+axis; other geometries use bond length. The point selector uses the available
+saved grid values, and the selected point's exact FCI energy is shown below the
+chart.
+
+The VQE line connects the lowest-energy saved run at each point, while markers
+show every saved run, including failed seeds. Converged runs use circles and
+`converged: false` runs use red crosses; the selected point also lists each
+run's status. The chart states the saved chemical-accuracy tolerance and that
+the VQE errors are measured against the exact FCI reference at the same point.
+It does not recompute energies or remove flagged results.
 
 ## Gotchas
 
