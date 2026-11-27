@@ -3,6 +3,8 @@
 Preset geometries are in Angstrom.
 Default H2 bond length: 0.735 Angstrom.
 Default LiH bond length: 1.6 Angstrom.
+Default H4 square side length: 1.0 Angstrom.
+Default H6 chain spacing: 1.0 Angstrom.
 """
 
 import numpy as np
@@ -11,11 +13,29 @@ from pyscf import ao2mo, cc, fci, gto, scf
 DEFAULT_BOND_LENGTHS = {
     "H2": 0.735,
     "LiH": 1.6,
+    "H4": 1.0,
+    "H6": 1.0,
+}
+
+GEOMETRY_KINDS = {
+    "H2": "diatomic",
+    "LiH": "diatomic",
+    "H4": "square",
+    "H6": "linear_chain",
 }
 
 PRESETS = {
     "H2": "H 0 0 0; H 0 0 0.735",
     "LiH": "Li 0 0 0; H 0 0 1.6",
+    "H4": "H 0 0 0; H 1 0 0; H 1 1 0; H 0 1 0",
+    "H6": "H 0 0 0; H 1 0 0; H 2 0 0; H 3 0 0; H 4 0 0; H 5 0 0",
+}
+
+SCAN_LENGTHS = {
+    "H2": [0.4, 0.5, 0.6, 0.735, 0.9, 1.1, 1.4, 1.8],
+    "LiH": [1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.3, 2.6],
+    "H4": [0.6, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5],
+    "H6": [0.6, 0.8, 1.0, 1.2, 1.5, 1.8, 2.0],
 }
 
 
@@ -23,8 +43,9 @@ def build_molecule(geometry, basis="sto-3g", charge=0, spin=0,
                    bond_length=None):
     """Build a molecule from a preset or a custom geometry.
 
-    bond_length: optional internuclear distance in Angstrom for
-                 H2 or LiH presets.
+    bond_length: optional distance in Angstrom for H2, LiH, H4, or H6
+                 presets. For H4 it is the square side length; for H6
+                 it is the spacing between adjacent atoms.
     """
     if geometry in DEFAULT_BOND_LENGTHS:
         length = (
@@ -36,16 +57,26 @@ def build_molecule(geometry, basis="sto-3g", charge=0, spin=0,
         if not np.isfinite(length) or length <= 0:
             raise ValueError("Bond length must be positive and finite")
 
-        first_atom, second_atom = {
-            "H2": ("H", "H"),
-            "LiH": ("Li", "H"),
-        }[geometry]
-
-        atom = f"{first_atom} 0 0 0; {second_atom} 0 0 {length}"
+        if geometry == "H2":
+            atom = f"H 0 0 0; H 0 0 {length}"
+        elif geometry == "LiH":
+            atom = f"Li 0 0 0; H 0 0 {length}"
+        elif geometry == "H4":
+            atom = (
+                f"H 0 0 0; H {length} 0 0; "
+                f"H {length} {length} 0; H 0 {length} 0"
+            )
+        elif geometry == "H6":
+            atom = "; ".join(
+                f"H {index * length:.16g} 0 0"
+                for index in range(6)
+            )
+        else:
+            raise ValueError(f"Unknown molecule preset: {geometry}")
     else:
         if bond_length is not None:
             raise ValueError(
-                "bond_length is supported only for H2 and LiH presets"
+                "bond_length is supported only for H2, LiH, H4, and H6 presets"
             )
         atom = geometry
 
@@ -69,33 +100,47 @@ def bond_length_scan(preset, lengths, basis="sto-3g"):
     ]
 
 def _run_hf(molecule):
-    """Converged restricted Hartree-Fock on `molecule`."""
+    """Converged, internally stable restricted Hartree-Fock on `molecule`."""
     mf = scf.RHF(molecule)
     mf.conv_tol = 1e-10
     mf.kernel()
     if not mf.converged:
         raise RuntimeError("Hartree-Fock did not converge")
+    for _ in range(5):
+        mo_new, _, stable, _ = mf.stability(
+            internal=True, external=False, return_status=True
+        )
+        if stable:
+            break
+        mf = mf.newton()
+        mf.conv_tol = 1e-10
+        mf.kernel(mo_coeff=mo_new, mo_occ=mf.mo_occ)
+        if not mf.converged:
+            raise RuntimeError("Stabilized Hartree-Fock did not converge")
     return mf
 
 
 
-def classical_references(molecule):
-    """Return (hf_energy, ccsd_t_energy, exact_energy) in Hartree."""
+def classical_references(molecule, mf=None):
+    """Return (hf_energy, ccsd_t_energy, exact_energy) in Hartree.
 
-    # Run Hartree-Fock
-    mf = _run_hf(molecule)
+    Pass a pre-converged `mf` object to share a single RHF run with
+    `build_hamiltonian()`. When CCSD does not converge, `ccsd_t_energy` is
+    None so callers can flag the point instead of reporting an invalid
+    perturbative correction.
+    """
+    if mf is None:
+        mf = _run_hf(molecule)
     hf_energy = float(mf.e_tot)
 
-    # Run CCSD using the SAME converged HF calculation
     mycc = cc.CCSD(mf)
     mycc.kernel()
 
     if not mycc.converged:
-        raise RuntimeError("CCSD did not converge")
-
-    # Add perturbative triples correction
-    triples_correction = mycc.ccsd_t()
-    ccsd_t_energy = float(mycc.e_tot + triples_correction)
+        ccsd_t_energy = None
+    else:
+        triples_correction = mycc.ccsd_t()
+        ccsd_t_energy = float(mycc.e_tot + triples_correction)
 
     # Calculate exact FCI energy
     e_fci, _ = fci.FCI(mf).kernel()
@@ -105,8 +150,11 @@ def classical_references(molecule):
 
 
 
-def build_hamiltonian(molecule):
+def build_hamiltonian(molecule, mf=None):
     """Molecular Hamiltonian of `molecule` in the MO basis (from RHF orbitals).
+
+    Pass a pre-converged `mf` object to share a single RHF run with
+    `classical_references()`.
 
     Returns a dict:
         h1          one-electron integrals, MO basis, shape (n, n)
@@ -116,7 +164,8 @@ def build_hamiltonian(molecule):
         n_orbitals  number of spatial orbitals n (qubits = 2n under Jordan-Wigner)
         n_electrons total electron count
     """
-    mf = _run_hf(molecule)
+    if mf is None:
+        mf = _run_hf(molecule)
     C = mf.mo_coeff
     n = C.shape[1]
 

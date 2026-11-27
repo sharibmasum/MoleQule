@@ -1,16 +1,14 @@
-
 """Generate classical bond-length scan results for H2 and LiH."""
 
 import json
 from pathlib import Path
 
-from chem.chemistry import bond_length_scan, classical_references
-
-# Bond lengths in Angstrom
-SCAN_LENGTHS = {
-    "H2": [0.4, 0.5, 0.6, 0.735, 0.9, 1.1, 1.4, 1.8],
-    "LiH": [1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.3, 2.6],
-}
+from chem.chemistry import (
+    GEOMETRY_KINDS,
+    SCAN_LENGTHS,
+    bond_length_scan,
+    classical_references,
+)
 
 OUTPUT_FILE = (
     Path(__file__).resolve().parent
@@ -21,9 +19,19 @@ OUTPUT_FILE = (
 
 def run_classical_scan():
     """Calculate HF, CCSD(T), and FCI energies across bond lengths."""
-    results = {}
+    existing = {}
+    if OUTPUT_FILE.exists():
+        with OUTPUT_FILE.open("r", encoding="utf-8") as file:
+            existing = json.load(file)
+
+    results = existing
 
     for preset, lengths in SCAN_LENGTHS.items():
+        # Preserve the foundation H2/LiH entries byte-for-byte by value.
+        # Add or refresh only the new strong-correlation benchmark molecules.
+        if preset in ("H2", "LiH") and preset in existing:
+            continue
+
         results[preset] = []
 
         molecules = bond_length_scan(preset, lengths)
@@ -36,7 +44,8 @@ def run_classical_scan():
             # Check energy ordering, allowing small numerical differences
             tolerance = 1e-6
             ordering_ok = (
-                hf >= ccsdt - tolerance
+                ccsdt is not None
+                and hf >= ccsdt - tolerance
                 and ccsdt >= exact - tolerance
             )
 
@@ -44,10 +53,13 @@ def run_classical_scan():
                 print(f"WARNING: Unexpected energy ordering at {preset}, {length} A")
 
             results[preset].append({
+                "molecule": preset,
+                "geometry_kind": GEOMETRY_KINDS.get(preset, "diatomic"),
                 "bond_length_angstrom": length,
                 "hf_energy_ha": hf,
                 "ccsd_t_energy_ha": ccsdt,
                 "exact_energy_ha": exact,
+                "ccsd_t_converged": ccsdt is not None,
                 "energy_ordering_ok": ordering_ok,
             })
 
