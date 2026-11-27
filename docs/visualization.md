@@ -22,28 +22,41 @@ in the repo, never calls PySCF or Qiskit (PRD NFR-08).
 | `chem/data/classical_scan_results.json` | `chem/run_classical_scan.py` | HF / CCSD(T) / FCI per bond length |
 | `quantum/data/vqe_bond_scan_results.json` | `quantum/scripts/run_scan.py` | UCCSD VQE per bond length |
 | `quantum/data/vqe_ansatz_scan_results.json` | `quantum/scripts/run_ansatz_scan.py` | `efficient_su2` runs (3 seeds each) + `circuit_cost` |
+| `quantum/data/comparison_report.json` | `quantum/scripts/generate_comparison_report.py` | Comparison rows and summaries, including the required honest-framing `note` |
 
-Missing files load as empty instead of crashing. The comparison report from
-SN-02 (PRD §9.2) gets added here when it exists.
+Missing files load as empty instead of crashing. All inputs are read as saved;
+the dashboard does not recompute energies or introduce a parallel schema.
 
 ## How it's built
 
 - **`viz/data.py`**: pure Python, no Streamlit. `load_scan_data()` reads the
-  files; `list_molecules()` / `list_ansatzes()` discover what's in them;
+  files into `ScanData` (`classical`, `vqe_bond_scan`, `ansatz_scan`,
+  `comparison_report`, and `sources`); `list_molecules()` /
+  `list_ansatzes()` discover what's in them;
   `scan_points(data, molecule, ansatz)` joins classical + VQE rows by bond
   length (rounded to 6 decimals) and returns each row unchanged; `circuit_cost()`
-  returns the saved gate/depth figures. Reuse these in views and in the VZ-06
-  static export.
+  returns the saved gate/depth figures. The comparison report remains available
+  unchanged on `data.comparison_report` for comparison views. Reuse this API in
+  views and in the VZ-06 static export.
 - **`viz/app.py`**: the shell. Sidebar = molecule, ansatz, view. Molecules and
-  ansatzes come from the data, never a hardcoded list, so H4/H6/N2 appear as
-  soon as their rows are in the JSON. Data is cached on the files' modification
-  times, so a re-run scan shows up on page refresh.
+  ansatzes come from all loaded JSONs, never a hardcoded list, so any molecule
+  or ansatz appears as soon as its rows are saved. Data is cached on the input
+  files' modification times, so a re-run scan shows up on page refresh.
 - **`viz/views/`**: one module per view, each `render(data, molecule, ansatz)`.
   Registered in `viz/views/__init__.py` → `VIEWS`. To add your view, write the
   module and replace its placeholder entry there; the shell doesn't change.
 - **`viz/framing.py`**: dashboard-wide honest-framing banner (PRD §3, NFR-07),
-  shown on every page. Views that plot a comparison-report row must still show
-  that row's own `note` field on the chart.
+  shown on every page. This is an algorithm-accuracy demonstration on a
+  classical simulator, not a quantum hardware-advantage claim. Views that plot
+  an energy comparison must also state the error vs. exact FCI and tolerance;
+  comparison-report views must render each row's own `note` visibly on-chart.
+
+## Adding a view
+
+Implement `render(data, molecule, ansatz)` in a module under `viz/views/`, then
+import it and register it in `viz/views/__init__.py`. Keep the signature so the
+shell can call every view uniformly. Read existing values through the data API;
+do not recompute chemistry or change the scan/report JSON schema.
 
 ## Gotchas
 
@@ -57,6 +70,17 @@ SN-02 (PRD §9.2) gets added here when it exists.
 
 ## Tests
 
-`tests/test_viz_data.py`: molecule discovery is data-driven, a new molecule's
-rows become selectable with no code change, flagged runs are kept, missing files
-don't crash, and the app renders every molecule × view without errors.
+`tests/test_viz_data.py` checks discovery against every saved JSON, automatic
+selection of a molecule added to temporary scan files, retention of flagged
+runs, and the behavior of optional scan inputs.
+
+## CTS offline rehearsal checklist
+
+- Install the pinned dependencies before rehearsal; no network access is needed
+  after installation.
+- Launch using the command above with the committed, precomputed JSON files.
+- Confirm each listed molecule and ansatz has the expected saved rows, and
+  flagged runs remain visible.
+- Confirm the framing banner and each comparison view's own note, error vs. FCI,
+  and tolerance are visible without hover.
+- Do not run PySCF/Qiskit scans during the presentation.

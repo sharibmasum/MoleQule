@@ -14,8 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `
 
 import streamlit as st
 
-from viz.data import (ANSATZ_SCAN_PATH, CLASSICAL_SCAN_PATH, VQE_BOND_SCAN_PATH,
-                      list_ansatzes, list_molecules, load_scan_data)
+from viz.data import (ANSATZ_SCAN_PATH, CLASSICAL_SCAN_PATH, COMPARISON_REPORT_PATH,
+                      VQE_BOND_SCAN_PATH, list_ansatzes, list_molecules, load_scan_data)
 from viz.framing import FRAMING_NOTE
 from viz.views import VIEWS
 
@@ -25,14 +25,16 @@ def _mtime(path):
 
 
 @st.cache_data
-def _load(_mtimes):
+def _load(file_mtimes):
     # Cache key is the files' modification times, so re-running a scan script
     # (or adding a molecule's rows) shows up on the next page refresh.
     return load_scan_data()
 
 
 st.set_page_config(page_title="MoleQule", layout="wide")
-data = _load(tuple(_mtime(p) for p in (CLASSICAL_SCAN_PATH, VQE_BOND_SCAN_PATH, ANSATZ_SCAN_PATH)))
+data = _load(tuple(_mtime(p) for p in (
+    CLASSICAL_SCAN_PATH, VQE_BOND_SCAN_PATH, ANSATZ_SCAN_PATH, COMPARISON_REPORT_PATH,
+)))
 
 st.title("MoleQule")
 st.info(FRAMING_NOTE)

@@ -17,16 +17,18 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CLASSICAL_SCAN_PATH = REPO_ROOT / "chem" / "data" / "classical_scan_results.json"
 VQE_BOND_SCAN_PATH = REPO_ROOT / "quantum" / "data" / "vqe_bond_scan_results.json"
 ANSATZ_SCAN_PATH = REPO_ROOT / "quantum" / "data" / "vqe_ansatz_scan_results.json"
+COMPARISON_REPORT_PATH = REPO_ROOT / "quantum" / "data" / "comparison_report.json"
 
 DECIMALS = 6  # bond lengths are matched across files after rounding to this
 
 
 @dataclass
 class ScanData:
-    """Raw contents of the three scan files, exactly as saved."""
+    """Raw contents of scan and comparison files, exactly as saved."""
     classical: dict = field(default_factory=dict)   # {molecule: [row, ...]}
     vqe_bond_scan: dict = field(default_factory=dict)
     ansatz_scan: dict = field(default_factory=dict)
+    comparison_report: dict = field(default_factory=dict)
     sources: dict = field(default_factory=dict)     # {name: path or None if missing}
 
 
@@ -34,25 +36,28 @@ def _read_json(path):
     path = Path(path)
     if not path.exists():
         return None
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
 def load_scan_data(classical_path=CLASSICAL_SCAN_PATH,
                    vqe_bond_scan_path=VQE_BOND_SCAN_PATH,
-                   ansatz_scan_path=ANSATZ_SCAN_PATH):
-    """Load all scan outputs. A missing file loads as empty instead of crashing."""
+                   ansatz_scan_path=ANSATZ_SCAN_PATH,
+                   comparison_report_path=COMPARISON_REPORT_PATH):
+    """Load all scan outputs. Missing files load as empty instead of crashing."""
     raw = {
         "classical": _read_json(classical_path),
         "vqe_bond_scan": _read_json(vqe_bond_scan_path),
         "ansatz_scan": _read_json(ansatz_scan_path),
+        "comparison_report": _read_json(comparison_report_path),
     }
     paths = {"classical": classical_path, "vqe_bond_scan": vqe_bond_scan_path,
-             "ansatz_scan": ansatz_scan_path}
+             "ansatz_scan": ansatz_scan_path, "comparison_report": comparison_report_path}
     return ScanData(
         classical=raw["classical"] or {},
         vqe_bond_scan=raw["vqe_bond_scan"] or {},
         ansatz_scan=raw["ansatz_scan"] or {},
+        comparison_report=raw["comparison_report"] or {},
         sources={k: (Path(p) if raw[k] is not None else None) for k, p in paths.items()},
     )
 
@@ -65,10 +70,12 @@ def list_molecules(data):
     """Every molecule present in any scan file, in first-seen order. Never hardcoded."""
     seen = []
     candidates = list(data.classical)
-    candidates += [p["molecule"] for p in data.vqe_bond_scan.get("points", [])]
+    candidates += [p.get("molecule") for p in data.vqe_bond_scan.get("points", [])]
     candidates += list(data.ansatz_scan.get("molecules", {}))
+    candidates += [p.get("molecule") for p in data.comparison_report.get("points", [])]
+    candidates += [row.get("molecule") for row in data.comparison_report.get("summary", [])]
     for mol in candidates:
-        if mol not in seen:
+        if mol and mol not in seen:
             seen.append(mol)
     return seen
 
@@ -76,13 +83,21 @@ def list_molecules(data):
 def list_ansatzes(data, molecule):
     """Ansatz names that have VQE results for `molecule`, read from the files."""
     names = []
-    if any(p["molecule"] == molecule for p in data.vqe_bond_scan.get("points", [])):
-        names.append(data.vqe_bond_scan.get("ansatz", "vqe_bond_scan"))
+    for row in data.vqe_bond_scan.get("points", []):
+        if row.get("molecule") != molecule:
+            continue
+        name = row.get("ansatz") or data.vqe_bond_scan.get("ansatz", "vqe_bond_scan")
+        if name not in names:
+            names.append(name)
     mol = data.ansatz_scan.get("molecules", {}).get(molecule, {})
     for runs_by_ansatz in mol.get("bond_lengths", {}).values():
         for name in runs_by_ansatz:
             if name not in names:
                 names.append(name)
+    for row in data.comparison_report.get("points", []):
+        name = row.get("ansatz")
+        if row.get("molecule") == molecule and name and name not in names:
+            names.append(name)
     return names
 
 
@@ -120,10 +135,12 @@ def scan_points(data, molecule, ansatz=None):
     for row in data.classical.get(molecule, []):
         point(row["bond_length_angstrom"])["classical"] = row
 
-    if ansatz is None or ansatz == data.vqe_bond_scan.get("ansatz"):
-        for row in data.vqe_bond_scan.get("points", []):
-            if row["molecule"] == molecule:
-                point(row["bond_length_angstrom"])["vqe_runs"].append(row)
+    for row in data.vqe_bond_scan.get("points", []):
+        if row.get("molecule") != molecule:
+            continue
+        row_ansatz = row.get("ansatz") or data.vqe_bond_scan.get("ansatz", "vqe_bond_scan")
+        if ansatz is None or row_ansatz == ansatz:
+            point(row["bond_length_angstrom"])["vqe_runs"].append(row)
 
     if ansatz is not None:
         mol = data.ansatz_scan.get("molecules", {}).get(molecule, {})
