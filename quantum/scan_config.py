@@ -10,6 +10,7 @@ Run the scripts from the repo root, e.g.  python -m quantum.scripts.run_scan
 import os
 from pathlib import Path
 
+
 TOL = 1.6e-3  # chemical accuracy, Ha
 
 # MOLEQ-29: the same three seeds as quantum/scripts/compare_ansatzes.py.
@@ -28,7 +29,7 @@ def default_workers():
 # Use SCAN_LENGTHS for H4/H6 so point-to-point comparisons
 # use exactly the same geometries in both pipelines. Keep the established
 # H2/LiH VQE grids unchanged.
-from chem.chemistry import SCAN_LENGTHS
+from chem.chemistry import GEOMETRY_KINDS, SCAN_LENGTHS
 
 BOND_LENGTHS = {
     "H2": [0.4, 0.5, 0.6, 0.735, 0.9, 1.1, 1.3, 1.6, 2.0, 2.5],
@@ -52,13 +53,14 @@ def scan_order(molecule):
 
 def build_point(molecule_name, bond_length):
     """Everything VQE needs at one (molecule, bond length), plus the exact reference energy."""
-    from chem.chemistry import build_hamiltonian, build_molecule, classical_references
+    from chem.chemistry import _run_hf, build_hamiltonian, build_molecule, classical_references
     from quantum.qubit_mapping import map_to_qubits
 
     mol = build_molecule(molecule_name, bond_length=bond_length)
-    ham = build_hamiltonian(mol)
+    mf = _run_hf(mol)
+    ham = build_hamiltonian(mol, mf=mf)
     qubit_op, e_nuc = map_to_qubits(ham)
-    _, _, exact = classical_references(mol)
+    _, _, exact = classical_references(mol, mf=mf)
 
     n_qubits = 2 * ham["n_orbitals"]
     if qubit_op.num_qubits != n_qubits:
@@ -73,6 +75,7 @@ def build_point(molecule_name, bond_length):
         "n_qubits": n_qubits,
         "n_orbitals": ham["n_orbitals"],
         "n_electrons": ham["n_electrons"],
+        "geometry_kind": GEOMETRY_KINDS.get(molecule_name, "diatomic"),
     }
 
 

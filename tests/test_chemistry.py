@@ -16,6 +16,7 @@ import pytest
 from pyscf import fci
 
 from chem.chemistry import (
+    GEOMETRY_KINDS,
     DEFAULT_BOND_LENGTHS,
     bond_length_scan,
     build_hamiltonian,
@@ -126,6 +127,31 @@ def test_build_strong_correlation_presets(preset_name, length, n_electrons, n_or
     assert _bond_length_angstrom(mol) == pytest.approx(length, abs=1e-8)
 
 
+def test_h4_square_geometry():
+    side = 1.5
+    mol = build_molecule("H4", bond_length=side)
+    coords = mol.atom_coords(unit="Angstrom")
+    assert coords.shape == (4, 3)
+    edges = [np.linalg.norm(coords[(i + 1) % 4] - coords[i]) for i in range(4)]
+    diags = [
+        np.linalg.norm(coords[2] - coords[0]),
+        np.linalg.norm(coords[3] - coords[1]),
+    ]
+    np.testing.assert_allclose(edges, side, atol=1e-8)
+    np.testing.assert_allclose(diags, side * math.sqrt(2), atol=1e-8)
+    assert GEOMETRY_KINDS["H4"] == "square"
+
+
+def test_h6_linear_chain_geometry():
+    spacing = 1.5
+    mol = build_molecule("H6", bond_length=spacing)
+    coords = mol.atom_coords(unit="Angstrom")
+    assert coords.shape == (6, 3)
+    np.testing.assert_allclose(coords[:, 1:], 0.0, atol=1e-8)
+    np.testing.assert_allclose(np.diff(coords[:, 0]), spacing, atol=1e-8)
+    assert GEOMETRY_KINDS["H6"] == "linear_chain"
+
+
 @pytest.mark.parametrize(
     ("preset_name", "length"),
     [
@@ -135,15 +161,12 @@ def test_build_strong_correlation_presets(preset_name, length, n_electrons, n_or
         ("H6", 2.0),
     ],
 )
-def test_strong_correlation_energy_ordering(preset_name, length):
+def test_strong_correlation_references_variational_bound(preset_name, length):
     hf, ccsd_t, exact = classical_references(
         build_molecule(preset_name, bond_length=length)
     )
-    ordering_ok = ccsd_t is not None and (
-        hf >= ccsd_t - ENERGY_TOL
-        and ccsd_t >= exact - ENERGY_TOL
-    )
-    assert isinstance(ordering_ok, bool)
+    assert hf >= exact - ENERGY_TOL
+    assert ccsd_t is None or isinstance(ccsd_t, float)
 
 
 # --- classical_references ------------------------------------------------------

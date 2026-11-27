@@ -1,10 +1,10 @@
-
 """Generate classical bond-length scan results for H2 and LiH."""
 
 import json
 from pathlib import Path
 
 from chem.chemistry import (
+    GEOMETRY_KINDS,
     SCAN_LENGTHS,
     bond_length_scan,
     classical_references,
@@ -54,11 +54,7 @@ def run_classical_scan():
 
             results[preset].append({
                 "molecule": preset,
-                "geometry_kind": (
-                    "square" if preset == "H4"
-                    else "linear_chain" if preset == "H6"
-                    else "diatomic"
-                ),
+                "geometry_kind": GEOMETRY_KINDS.get(preset, "diatomic"),
                 "bond_length_angstrom": length,
                 "hf_energy_ha": hf,
                 "ccsd_t_energy_ha": ccsdt,

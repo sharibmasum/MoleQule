@@ -17,6 +17,13 @@ DEFAULT_BOND_LENGTHS = {
     "H6": 1.0,
 }
 
+GEOMETRY_KINDS = {
+    "H2": "diatomic",
+    "LiH": "diatomic",
+    "H4": "square",
+    "H6": "linear_chain",
+}
+
 PRESETS = {
     "H2": "H 0 0 0; H 0 0 0.735",
     "LiH": "Li 0 0 0; H 0 0 1.6",
@@ -93,35 +100,45 @@ def bond_length_scan(preset, lengths, basis="sto-3g"):
     ]
 
 def _run_hf(molecule):
-    """Converged restricted Hartree-Fock on `molecule`."""
+    """Converged, internally stable restricted Hartree-Fock on `molecule`."""
     mf = scf.RHF(molecule)
     mf.conv_tol = 1e-10
     mf.kernel()
     if not mf.converged:
         raise RuntimeError("Hartree-Fock did not converge")
+    for _ in range(5):
+        mo_new, _, stable, _ = mf.stability(
+            internal=True, external=False, return_status=True
+        )
+        if stable:
+            break
+        mf = mf.newton()
+        mf.conv_tol = 1e-10
+        mf.kernel(mo_coeff=mo_new, mo_occ=mf.mo_occ)
+        if not mf.converged:
+            raise RuntimeError("Stabilized Hartree-Fock did not converge")
     return mf
 
 
 
-def classical_references(molecule):
+def classical_references(molecule, mf=None):
     """Return (hf_energy, ccsd_t_energy, exact_energy) in Hartree.
 
-    When CCSD does not converge, ccsd_t_energy is None so callers can flag
-    the point instead of reporting an invalid perturbative correction.
+    Pass a pre-converged `mf` object to share a single RHF run with
+    `build_hamiltonian()`. When CCSD does not converge, `ccsd_t_energy` is
+    None so callers can flag the point instead of reporting an invalid
+    perturbative correction.
     """
-
-    # Run Hartree-Fock
-    mf = _run_hf(molecule)
+    if mf is None:
+        mf = _run_hf(molecule)
     hf_energy = float(mf.e_tot)
 
-    # Run CCSD using the SAME converged HF calculation
     mycc = cc.CCSD(mf)
     mycc.kernel()
 
     if not mycc.converged:
         ccsd_t_energy = None
     else:
-        # Add perturbative triples correction
         triples_correction = mycc.ccsd_t()
         ccsd_t_energy = float(mycc.e_tot + triples_correction)
 
@@ -133,8 +150,11 @@ def classical_references(molecule):
 
 
 
-def build_hamiltonian(molecule):
+def build_hamiltonian(molecule, mf=None):
     """Molecular Hamiltonian of `molecule` in the MO basis (from RHF orbitals).
+
+    Pass a pre-converged `mf` object to share a single RHF run with
+    `classical_references()`.
 
     Returns a dict:
         h1          one-electron integrals, MO basis, shape (n, n)
@@ -144,7 +164,8 @@ def build_hamiltonian(molecule):
         n_orbitals  number of spatial orbitals n (qubits = 2n under Jordan-Wigner)
         n_electrons total electron count
     """
-    mf = _run_hf(molecule)
+    if mf is None:
+        mf = _run_hf(molecule)
     C = mf.mo_coeff
     n = C.shape[1]
 
