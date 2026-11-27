@@ -114,5 +114,149 @@
       "exact_energy_ha": -7.8173999274494514,
       "energy_ordering_ok": true
     }
+  ],
+  "H4": [
+    {
+      "molecule": "H4",
+      "geometry_kind": "square",
+      "bond_length_angstrom": 0.6,
+      "hf_energy_ha": -1.0911030001339723,
+      "ccsd_t_energy_ha": -1.1926393043182628,
+      "exact_energy_ha": -1.212451665087909,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": true
+    },
+    {
+      "molecule": "H4",
+      "geometry_kind": "square",
+      "bond_length_angstrom": 0.8,
+      "hf_energy_ha": -1.6016790614503327,
+      "ccsd_t_energy_ha": -1.7300744052377137,
+      "exact_energy_ha": -1.7297788738435846,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": false
+    },
+    {
+      "molecule": "H4",
+      "geometry_kind": "square",
+      "bond_length_angstrom": 1.0,
+      "hf_energy_ha": -1.7610750541360973,
+      "ccsd_t_energy_ha": -1.9186787645568426,
+      "exact_energy_ha": -1.915106549511803,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": false
+    },
+    {
+      "molecule": "H4",
+      "geometry_kind": "square",
+      "bond_length_angstrom": 1.2,
+      "hf_energy_ha": -1.7823613167864276,
+      "ccsd_t_energy_ha": -1.9740458094778444,
+      "exact_energy_ha": -1.9675498802916622,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": false
+    },
+    {
+      "molecule": "H4",
+      "geometry_kind": "square",
+      "bond_length_angstrom": 1.5,
+      "hf_energy_ha": -1.7139986382599466,
+      "ccsd_t_energy_ha": -1.9682277874600471,
+      "exact_energy_ha": -1.9551250116003083,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": false
+    },
+    {
+      "molecule": "H4",
+      "geometry_kind": "square",
+      "bond_length_angstrom": 2.0,
+      "hf_energy_ha": -1.5412552625976286,
+      "ccsd_t_energy_ha": -1.917497429792581,
+      "exact_energy_ha": -1.897849389019548,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": false
+    },
+    {
+      "molecule": "H4",
+      "geometry_kind": "square",
+      "bond_length_angstrom": 2.5,
+      "hf_energy_ha": -1.4008534518928641,
+      "ccsd_t_energy_ha": null,
+      "exact_energy_ha": -1.8731741642964108,
+      "ccsd_t_converged": false,
+      "energy_ordering_ok": false
+    }
+  ],
+  "H6": [
+    {
+      "molecule": "H6",
+      "geometry_kind": "linear_chain",
+      "bond_length_angstrom": 0.6,
+      "hf_energy_ha": -2.748996958527054,
+      "ccsd_t_energy_ha": -2.7964022075656527,
+      "exact_energy_ha": -2.7964192303399615,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": true
+    },
+    {
+      "molecule": "H6",
+      "geometry_kind": "linear_chain",
+      "bond_length_angstrom": 0.8,
+      "hf_energy_ha": -3.134612255699312,
+      "ccsd_t_energy_ha": -3.2043836675587696,
+      "exact_energy_ha": -3.2044118794841134,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": true
+    },
+    {
+      "molecule": "H6",
+      "geometry_kind": "linear_chain",
+      "bond_length_angstrom": 1.0,
+      "hf_energy_ha": -3.1355322139663233,
+      "ccsd_t_energy_ha": -3.2360948677429633,
+      "exact_energy_ha": -3.2360662798923485,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": false
+    },
+    {
+      "molecule": "H6",
+      "geometry_kind": "linear_chain",
+      "bond_length_angstrom": 1.2,
+      "hf_energy_ha": -3.006753467084889,
+      "ccsd_t_energy_ha": -3.1522477413735137,
+      "exact_energy_ha": -3.151729141125459,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": false
+    },
+    {
+      "molecule": "H6",
+      "geometry_kind": "linear_chain",
+      "bond_length_angstrom": 1.5,
+      "hf_energy_ha": -2.7501500441838953,
+      "ccsd_t_energy_ha": -3.002047822580797,
+      "exact_energy_ha": -2.995565425831944,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": false
+    },
+    {
+      "molecule": "H6",
+      "geometry_kind": "linear_chain",
+      "bond_length_angstrom": 1.8,
+      "hf_energy_ha": -2.506440276665653,
+      "ccsd_t_energy_ha": -2.9414825051099207,
+      "exact_energy_ha": -2.887569376435781,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": false
+    },
+    {
+      "molecule": "H6",
+      "geometry_kind": "linear_chain",
+      "bond_length_angstrom": 2.0,
+      "hf_energy_ha": -2.368421284282598,
+      "ccsd_t_energy_ha": -2.9767039659160712,
+      "exact_energy_ha": -2.847192133955601,
+      "ccsd_t_converged": true,
+      "energy_ordering_ok": false
+    }
   ]
 }

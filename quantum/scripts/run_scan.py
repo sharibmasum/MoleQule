@@ -1,4 +1,5 @@
-"""MOLEQ-28: run VQE over the full H2 + LiH bond-length scan, checked against exact (FCI) energies.
+"""MOLEQ-28/SN-01: run VQE over the H2, LiH, H4, and H6 bond-length scans,
+checked against exact (FCI) energies.
 
 Uses the UCCSD ansatz (quantum/qubit_mapping.py's build_uccsd_ansatz), not the
 hardware-efficient efficient_su2 ansatz used elsewhere in quantum/. That ansatz
@@ -21,8 +22,9 @@ A point that still misses chemical accuracy is FLAGGED in the results
 the rest. The script still exits non-zero when anything is flagged.
 
 Usage (from the repo root):
-    python -m quantum.scripts.run_scan                      # everything
+    python -m quantum.scripts.run_scan                       # H2, LiH, H4, H6
     python -m quantum.scripts.run_scan --molecules LiH       # one molecule
+    python -m quantum.scripts.run_scan --molecules H4 H6    # strong-correlation points
     python -m quantum.scripts.run_scan --resume              # skip points already in the results file
 """
 
@@ -56,10 +58,10 @@ def _save(results):
 def run_scan(molecules, resume):
     results = {"tolerance_ha": TOL, "optimizer": "L-BFGS-B", "ansatz": ANSATZ_NAME,
                "gradient": "analytic (reverse-mode)", "points": []}
-    if resume and SCAN_RESULTS_PATH.exists():
+    if SCAN_RESULTS_PATH.exists():
         with open(SCAN_RESULTS_PATH) as f:
             results = json.load(f)
-    done = {_key(r) for r in results["points"]}
+    done = {_key(r) for r in results["points"]} if resume else set()
 
     for molecule in molecules:
         for length in scan_order(molecule):
@@ -85,6 +87,11 @@ def run_scan(molecules, resume):
                 "iterations": len(history),
                 "converged": bool(error < TOL),
             }
+            
+            if molecule in ("H4", "H6"):
+                record["geometry_kind"] = point["geometry_kind"]
+                record["ansatz"] = ANSATZ_NAME
+            results["points"] = [r for r in results["points"] if _key(r) != _key(record)]
             results["points"].append(record)
             _save(results)  # saved after every point: a long LiH run can be resumed
             status = "ok" if record["converged"] else "FLAGGED (above chemical accuracy)"
@@ -95,7 +102,12 @@ def run_scan(molecules, resume):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--molecules", nargs="+", default=["H2", "LiH"], choices=["H2", "LiH"])
+    parser.add_argument(
+        "--molecules",
+        nargs="+",
+        default=["H2", "LiH", "H4", "H6"],
+        choices=["H2", "LiH", "H4", "H6"],
+    )
     parser.add_argument("--resume", action="store_true",
                         help="keep points already in the results file and only run missing ones")
     args = parser.parse_args()

@@ -8,14 +8,14 @@ in this package and replace its placeholder entry in VIEWS below. The shell
 
 from functools import partial
 
+from viz.views.energy_curve import render as potential_energy_curves
 from viz.views.overview import render as overview
 from viz.views.molecule_circuit import render as molecule_circuit
-from viz.views.pes import render as pes
 from viz.views.placeholder import render as placeholder
 
 VIEWS = {
     "Overview": overview,
-    "Potential-energy curves": pes,
+    "Potential-energy curves": potential_energy_curves,
     "Accuracy gap": partial(placeholder, ticket="VZ-03 (MOLEQ-52)"),
     "Convergence & circuit cost": partial(placeholder, ticket="VZ-04 (MOLEQ-53)"),
     "3D molecule & circuit": molecule_circuit,
