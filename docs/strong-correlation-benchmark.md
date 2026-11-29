@@ -75,3 +75,22 @@ from their saved qubit counts and neutral hydrogen electron counts; no missing
 timings are invented. FCI is still solved directly in these small spaces. This
 benchmark demonstrates algorithm accuracy on a classical simulator, **not
 quantum hardware advantage**: exact FCI is cheap at these system sizes.
+
+## Gate P2-3 trigger rule for ADAPT-VQE (`AA-01`)
+
+**Rule (set 2026-11-28 by the team lead, Sharib Masum):** ADAPT-VQE (`AA-02`) is built for a molecule if UCCSD misses chemical accuracy (1.6 mHa vs. exact FCI) on **any point in the stretched half of that molecule's scan grid**. The stretched half is the three longest lengths of the 7-point grid (H₄: 1.5, 2.0, 2.5 Å; H₆: 1.5, 1.8, 2.0 Å).
+
+**Not set in advance.** PRD §11 asks for the threshold to be fixed before the scan runs. It was not: no threshold existed when SN-01/SN-02 produced their numbers, and this rule was agreed on 2026-11-28 *after* the H₄/H₆ results (8 of 14 points flagged) were already visible. It is recorded here with that date and is not backdated; the commit that adds this section is the timestamp, and it precedes the check below.
+
+### Gate P2-3 check result (`AA-01`, run 2026-11-28)
+
+Checked against `quantum/data/comparison_report.json` (SN-02, 1.6 mHa vs. exact FCI):
+
+| Molecule | Stretched-half points (Å) | UCCSD misses in that half | ADAPT-VQE triggered |
+|---|---|---|---|
+| H₄ | 1.5, 2.0, 2.5 | 1.5 (3.168 mHa), 2.0 (3.220 mHa); 2.5 passes (1.213 mHa) | **yes** |
+| H₆ | 1.5, 1.8, 2.0 | 1.5 (4.739 mHa), 1.8 (9.759 mHa), 2.0 (12.321 mHa) | **yes** |
+
+Both molecules trigger, so `AA-02` builds ADAPT-VQE for both and re-runs only the flagged points.
+
+**Equilibrium-region H₄ misses (0.6 and 0.8 Å) are an optimizer-start artifact, not a UCCSD expressivity limit.** The scan's single deterministic start (all-zero amplitudes) stops after 14–15 iterations at 20.803 mHa (0.6 Å) and 2.048 mHa (0.8 Å). A 16-restart run (`run_vqe`, seed 42) of the same UCCSD ansatz reaches ~0.000 mHa at both. This is a diagnostic only: `vqe_bond_scan_results.json` is unchanged and the two points stay flagged, as scanned. It does not affect the trigger (the rule only looks at the stretched half), but it means H₄'s UCCSD misses are not all evidence of strong correlation, and ADAPT-VQE results at H₄ should be read against this.
