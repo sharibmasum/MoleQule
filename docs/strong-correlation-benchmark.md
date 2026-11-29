@@ -94,3 +94,7 @@ Checked against `quantum/data/comparison_report.json` (SN-02, 1.6 mHa vs. exact 
 Both molecules trigger, so `AA-02` builds ADAPT-VQE for both and re-runs only the flagged points.
 
 **Equilibrium-region H₄ misses (0.6 and 0.8 Å) are an optimizer-start artifact, not a UCCSD expressivity limit.** The scan's single deterministic start (all-zero amplitudes) stops after 14–15 iterations at 20.803 mHa (0.6 Å) and 2.048 mHa (0.8 Å). A 16-restart run (`run_vqe`, seed 42) of the same UCCSD ansatz reaches ~0.000 mHa at both. This is a diagnostic only: `vqe_bond_scan_results.json` is unchanged and the two points stay flagged, as scanned. It does not affect the trigger (the rule only looks at the stretched half), but it means H₄'s UCCSD misses are not all evidence of strong correlation, and ADAPT-VQE results at H₄ should be read against this.
+
+### ADAPT-VQE re-run of the flagged points (`AA-02`, 2026-11-28)
+
+Details, settings and gotchas: `docs/adapt-vqe.md`. H₆: ADAPT-VQE reaches 1.394 / 0.884 / 0.247 mHa at 2.0 / 1.8 / 1.5 Å (UCCSD 12.321 / 9.759 / 4.739), but only at the 120-operator cap. H₄: no change at any of the 5 flagged points (HF-start symmetry trap), so H₄ stays flagged under both ansätze.

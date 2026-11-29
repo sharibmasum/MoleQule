@@ -16,7 +16,11 @@
       "ccsd_t_error_mha": 1.8133962553790184e-05,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H2",
@@ -32,7 +36,11 @@
       "ccsd_t_error_mha": 2.8230846549348598e-05,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H2",
@@ -48,7 +56,11 @@
       "ccsd_t_error_mha": 7.083746744740438e-05,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H2",
@@ -64,7 +76,11 @@
       "ccsd_t_error_mha": 0.00015763857019734928,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H2",
@@ -80,7 +96,11 @@
       "ccsd_t_error_mha": 2.8763658121988556e-09,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H2",
@@ -96,7 +116,11 @@
       "ccsd_t_error_mha": 4.939448849938799e-08,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H4",
@@ -112,7 +136,11 @@
       "ccsd_t_error_mha": 19.812360769646098,
       "vqe_converged": false,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": -1.1916489627154991,
+      "adapt_vqe_error_mha": 20.802702372409776,
+      "adapt_vqe_converged": false,
+      "adapt_vqe_n_operators": 10
     },
     {
       "molecule": "H4",
@@ -128,7 +156,11 @@
       "ccsd_t_error_mha": 0.29553139412907825,
       "vqe_converged": false,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": false
+      "energy_ordering_ok": false,
+      "adapt_vqe_energy_ha": -1.7277310151235135,
+      "adapt_vqe_error_mha": 2.047858720071183,
+      "adapt_vqe_converged": false,
+      "adapt_vqe_n_operators": 10
     },
     {
       "molecule": "H4",
@@ -144,7 +176,11 @@
       "ccsd_t_error_mha": 3.572215045039684,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": false
+      "energy_ordering_ok": false,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H4",
@@ -160,7 +196,11 @@
       "ccsd_t_error_mha": 6.495929186182137,
       "vqe_converged": false,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": false
+      "energy_ordering_ok": false,
+      "adapt_vqe_energy_ha": -1.9656925305047683,
+      "adapt_vqe_error_mha": 1.8573497868938915,
+      "adapt_vqe_converged": false,
+      "adapt_vqe_n_operators": 10
     },
     {
       "molecule": "H4",
@@ -176,7 +216,11 @@
       "ccsd_t_error_mha": 13.102775859738847,
       "vqe_converged": false,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": false
+      "energy_ordering_ok": false,
+      "adapt_vqe_energy_ha": -1.9519566033260902,
+      "adapt_vqe_error_mha": 3.1684082742180486,
+      "adapt_vqe_converged": false,
+      "adapt_vqe_n_operators": 10
     },
     {
       "molecule": "H4",
@@ -192,7 +236,11 @@
       "ccsd_t_error_mha": 19.64804077303306,
       "vqe_converged": false,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": false
+      "energy_ordering_ok": false,
+      "adapt_vqe_energy_ha": -1.8946289913580294,
+      "adapt_vqe_error_mha": 3.2203976615186036,
+      "adapt_vqe_converged": false,
+      "adapt_vqe_n_operators": 10
     },
     {
       "molecule": "H4",
@@ -208,7 +256,11 @@
       "ccsd_t_error_mha": null,
       "vqe_converged": true,
       "ccsd_t_converged": false,
-      "energy_ordering_ok": false
+      "energy_ordering_ok": false,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H6",
@@ -224,7 +276,11 @@
       "ccsd_t_error_mha": 0.017022774308816935,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H6",
@@ -240,7 +296,11 @@
       "ccsd_t_error_mha": 0.028211925343857303,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H6",
@@ -256,7 +316,11 @@
       "ccsd_t_error_mha": 0.02858785061476965,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": false
+      "energy_ordering_ok": false,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H6",
@@ -272,7 +336,11 @@
       "ccsd_t_error_mha": 0.5186002480548346,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": false
+      "energy_ordering_ok": false,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "H6",
@@ -288,7 +356,11 @@
       "ccsd_t_error_mha": 6.482396748852981,
       "vqe_converged": false,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": false
+      "energy_ordering_ok": false,
+      "adapt_vqe_energy_ha": -2.995318024407794,
+      "adapt_vqe_error_mha": 0.24740142414980681,
+      "adapt_vqe_converged": true,
+      "adapt_vqe_n_operators": 120
     },
     {
       "molecule": "H6",
@@ -304,7 +376,11 @@
       "ccsd_t_error_mha": 53.913128674139884,
       "vqe_converged": false,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": false
+      "energy_ordering_ok": false,
+      "adapt_vqe_energy_ha": -2.8866852764699433,
+      "adapt_vqe_error_mha": 0.8840999658374926,
+      "adapt_vqe_converged": true,
+      "adapt_vqe_n_operators": 120
     },
     {
       "molecule": "H6",
@@ -320,7 +396,11 @@
       "ccsd_t_error_mha": 129.51183196047023,
       "vqe_converged": false,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": false
+      "energy_ordering_ok": false,
+      "adapt_vqe_energy_ha": -2.84579770403713,
+      "adapt_vqe_error_mha": 1.3944299184709408,
+      "adapt_vqe_converged": true,
+      "adapt_vqe_n_operators": 120
     },
     {
       "molecule": "LiH",
@@ -336,7 +416,11 @@
       "ccsd_t_error_mha": 0.0004517121716673955,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "LiH",
@@ -352,7 +436,11 @@
       "ccsd_t_error_mha": 0.0009402121605717184,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "LiH",
@@ -368,7 +456,11 @@
       "ccsd_t_error_mha": 0.0015333490912539105,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "LiH",
@@ -384,7 +476,11 @@
       "ccsd_t_error_mha": 0.0021205194329354526,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "LiH",
@@ -400,7 +496,11 @@
       "ccsd_t_error_mha": 0.002743793334758493,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     },
     {
       "molecule": "LiH",
@@ -416,7 +516,11 @@
       "ccsd_t_error_mha": 0.002146278716530503,
       "vqe_converged": true,
       "ccsd_t_converged": true,
-      "energy_ordering_ok": true
+      "energy_ordering_ok": true,
+      "adapt_vqe_energy_ha": null,
+      "adapt_vqe_error_mha": null,
+      "adapt_vqe_converged": null,
+      "adapt_vqe_n_operators": null
     }
   ],
   "summary": [
@@ -427,6 +531,7 @@
       "max_vqe_error_mha": 1.3367085216486885e-10,
       "bond_length_of_max_gap_angstrom": null,
       "n_det_fci": 4,
+      "max_adapt_vqe_error_mha": null,
       "note": "FCI is solved directly in a 4-determinant space (cheap at this size, measured median FCI time 0.000398375 s); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD \u00a73)."
     },
     {
@@ -436,6 +541,7 @@
       "max_vqe_error_mha": 0.05281045390503891,
       "bond_length_of_max_gap_angstrom": null,
       "n_det_fci": 225,
+      "max_adapt_vqe_error_mha": null,
       "note": "FCI is solved directly in a 225-determinant space (cheap at this size, measured median FCI time 0.013014 s); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD \u00a73)."
     },
     {
@@ -445,6 +551,7 @@
       "max_vqe_error_mha": 20.802702393971195,
       "bond_length_of_max_gap_angstrom": 2.0,
       "n_det_fci": 36,
+      "max_adapt_vqe_error_mha": 20.802702372409776,
       "note": "FCI is solved directly in a 36-determinant space (cheap at this size); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD \u00a73)."
     },
     {
@@ -454,6 +561,7 @@
       "max_vqe_error_mha": 12.32131330853381,
       "bond_length_of_max_gap_angstrom": 2.0,
       "n_det_fci": 400,
+      "max_adapt_vqe_error_mha": 1.3944299184709408,
       "note": "FCI is solved directly in a 400-determinant space (cheap at this size); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD \u00a73)."
     }
   ]
