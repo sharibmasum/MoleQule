@@ -126,3 +126,18 @@ parameters, gates/CX, depth).
 - Confirm the framing banner and each comparison view's own note, error vs. FCI,
   and tolerance are visible without hover.
 - Do not run PySCF/Qiskit scans during the presentation.
+
+## Accuracy gap (VZ-03, viz/views/accuracy_gap.py)
+
+The headline view reads `comparison_report.json` through `viz/data.py` and
+plots its saved `vqe_error_mha` and `ccsd_t_error_mha` values against the
+saved bond-length grid. The report's `tolerance_mha`, `reference`,
+`gap_observed`, maxima, determinant count, and honest-framing `note` are shown
+directly; the note is visible below the chart, including for the H₂/LiH
+calibration rows. Missing CCSD(T) errors remain gaps in the series and are
+annotated on the plot, while `vqe_converged: false` points remain visible as
+red crosses. The view uses bordered KPI cards, a dark high-contrast chart with
+a horizontal legend, an always-visible bordered honest-framing note, and
+per-molecule comparison cards plus a summary table retaining every report
+row and note. No chemistry is recomputed and no energy values are derived in
+the view.
