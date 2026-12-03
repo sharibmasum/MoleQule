@@ -106,6 +106,183 @@
       },
       "n_det_fci_vector": 225,
       "n_det_matches_fci": true
+    },
+    "N2": {
+      "bond_length_angstrom": 1.098,
+      "basis": "sto-3g",
+      "n_orb": 10,
+      "n_alpha": 7,
+      "n_beta": 7,
+      "n_det": 14400,
+      "methods": {
+        "HF": {
+          "wall_s_median": 0.8109094999963418,
+          "wall_s_runs": [
+            0.857547,
+            0.785294,
+            0.810909
+          ],
+          "peak_mem_mb": 13.28,
+          "mem_delta_mb": 13.28,
+          "energy_ha": -107.49597503059039,
+          "converged": true
+        },
+        "CCSD(T)": {
+          "wall_s_median": 0.5173622999573126,
+          "wall_s_runs": [
+            0.673534,
+            0.517362,
+            0.440684
+          ],
+          "peak_mem_mb": 0.34,
+          "mem_delta_mb": 0.34,
+          "energy_ha": -107.6508240272608,
+          "converged": true
+        },
+        "FCI": {
+          "wall_s_median": 0.14105179999023676,
+          "wall_s_runs": [
+            0.141052,
+            0.13364,
+            0.179437
+          ],
+          "peak_mem_mb": 4.01,
+          "mem_delta_mb": 4.01,
+          "energy_ha": -107.6529998756319
+        }
+      },
+      "n_det_fci_vector": 14400,
+      "n_det_matches_fci": true,
+      "machine": {
+        "timestamp_utc": "2026-11-29T22:45:49+00:00",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "cpu_count": 16,
+        "python": "3.12.10",
+        "pyscf": "2.15.0",
+        "numpy": "2.5.4",
+        "threads": 1,
+        "memory_method": "tracemalloc",
+        "git_commit": "da1e3dc"
+      }
+    },
+    "H4": {
+      "bond_length_angstrom": 1.0,
+      "basis": "sto-3g",
+      "n_orb": 4,
+      "n_alpha": 2,
+      "n_beta": 2,
+      "n_det": 36,
+      "methods": {
+        "HF": {
+          "wall_s_median": 0.8928313999203965,
+          "wall_s_runs": [
+            0.892831,
+            0.94847,
+            0.880302
+          ],
+          "peak_mem_mb": 13.27,
+          "mem_delta_mb": 13.27,
+          "energy_ha": -1.7610750541360929,
+          "converged": true
+        },
+        "CCSD(T)": {
+          "wall_s_median": 0.5895324000157416,
+          "wall_s_runs": [
+            0.644954,
+            0.589532,
+            0.504107
+          ],
+          "peak_mem_mb": 0.19,
+          "mem_delta_mb": 0.19,
+          "energy_ha": -1.9186787639265441,
+          "converged": true
+        },
+        "FCI": {
+          "wall_s_median": 0.006698100012727082,
+          "wall_s_runs": [
+            0.006308,
+            0.00712,
+            0.006698
+          ],
+          "peak_mem_mb": 0.06,
+          "mem_delta_mb": 0.06,
+          "energy_ha": -1.915106549511803
+        }
+      },
+      "n_det_fci_vector": 36,
+      "n_det_matches_fci": true,
+      "machine": {
+        "timestamp_utc": "2026-11-29T22:47:58+00:00",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "cpu_count": 16,
+        "python": "3.12.10",
+        "pyscf": "2.15.0",
+        "numpy": "2.5.4",
+        "threads": 1,
+        "memory_method": "tracemalloc",
+        "git_commit": "da1e3dc"
+      }
+    },
+    "H6": {
+      "bond_length_angstrom": 1.0,
+      "basis": "sto-3g",
+      "n_orb": 6,
+      "n_alpha": 3,
+      "n_beta": 3,
+      "n_det": 400,
+      "methods": {
+        "HF": {
+          "wall_s_median": 0.8192275000037625,
+          "wall_s_runs": [
+            0.78771,
+            0.861476,
+            0.819228
+          ],
+          "peak_mem_mb": 13.23,
+          "mem_delta_mb": 13.23,
+          "energy_ha": -3.1355322139663198,
+          "converged": true
+        },
+        "CCSD(T)": {
+          "wall_s_median": 0.5546211000764742,
+          "wall_s_runs": [
+            0.609083,
+            0.55144,
+            0.554621
+          ],
+          "peak_mem_mb": 0.2,
+          "mem_delta_mb": 0.2,
+          "energy_ha": -3.236094866117922,
+          "converged": true
+        },
+        "FCI": {
+          "wall_s_median": 0.04762309999205172,
+          "wall_s_runs": [
+            0.047623,
+            0.039165,
+            0.047992
+          ],
+          "peak_mem_mb": 3.82,
+          "mem_delta_mb": 3.82,
+          "energy_ha": -3.2360662798923467
+        }
+      },
+      "n_det_fci_vector": 400,
+      "n_det_matches_fci": true,
+      "machine": {
+        "timestamp_utc": "2026-11-29T22:47:58+00:00",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "cpu_count": 16,
+        "python": "3.12.10",
+        "pyscf": "2.15.0",
+        "numpy": "2.5.4",
+        "threads": 1,
+        "memory_method": "tracemalloc",
+        "git_commit": "da1e3dc"
+      }
     }
   }
 }
