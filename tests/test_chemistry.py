@@ -15,9 +15,11 @@ import numpy as np
 import pytest
 from pyscf import fci
 
+from chem import cost_instrumentation as ci
 from chem.chemistry import (
     GEOMETRY_KINDS,
     DEFAULT_BOND_LENGTHS,
+    SCAN_LENGTHS,
     bond_length_scan,
     build_hamiltonian,
     build_molecule,
@@ -150,6 +152,32 @@ def test_h6_linear_chain_geometry():
     np.testing.assert_allclose(coords[:, 1:], 0.0, atol=1e-8)
     np.testing.assert_allclose(np.diff(coords[:, 0]), spacing, atol=1e-8)
     assert GEOMETRY_KINDS["H6"] == "linear_chain"
+
+
+def test_n2_preset_and_grid():
+    """KO-02: N2 (stretch) geometry and scan grid. Geometry only, no SCF."""
+    mol = build_molecule("N2")
+    assert mol.nelectron == 14
+    assert mol.nao_nr() == 10                      # 2 x 5 STO-3G functions -> 20 qubits
+    assert mol.spin == 0 and mol.charge == 0
+    assert _bond_length_angstrom(mol) == pytest.approx(DEFAULT_BOND_LENGTHS["N2"], abs=1e-8)
+    assert GEOMETRY_KINDS["N2"] == "diatomic"
+
+    stretched = build_molecule("N2", bond_length=3.0)
+    assert _bond_length_angstrom(stretched) == pytest.approx(3.0, abs=1e-8)
+
+    grid = SCAN_LENGTHS["N2"]
+    assert grid == sorted(set(grid))               # strictly increasing, no duplicates
+    assert DEFAULT_BOND_LENGTHS["N2"] in grid      # equilibrium point is scanned
+    assert grid[0] < DEFAULT_BOND_LENGTHS["N2"] < grid[-1]
+    assert grid[-1] >= 2.5                         # reaches the stretched regime (PRD FR-31)
+    # FCI stays trivial at this size (PRD §3): N_det = C(10,7)^2
+    assert ci.n_determinants_for_mol(mol)["n_det"] == 14400
+
+
+def test_cost_instrumentation_geometries_match_chemistry_defaults():
+    """cost_instrumentation keeps its own copy so it imports without PySCF; keep it honest."""
+    assert ci.GEOMETRIES == DEFAULT_BOND_LENGTHS
 
 
 @pytest.mark.parametrize(
