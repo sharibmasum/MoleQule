@@ -1,13 +1,21 @@
 """VZ-05 · 3D molecule geometry + ansatz circuit viewer (PRD FR-43).
 
-Left: the molecule's 3D geometry at the selected scan point, built by
-chem.chemistry.build_molecule (PySCF geometry only, no SCF). Right: the ansatz
-circuit actually run for that molecule, built by the project's own builders
-(quantum.qubit_mapping / quantum.scan_config), not a redrawn approximation.
+Left: the molecule's 3D geometry at the selected scan point. Right: the
+ansatz circuit actually run for that molecule, built by the project's own
+builders (quantum.qubit_mapping / quantum.scan_config), not a redrawn
+approximation. Both read viz/bundle/geometry_circuit_cache.json first (the
+VZ-06 offline CTS bundle, built by `python -m viz.export_bundle`) and fall
+back to a live PySCF/Qiskit call -- chem.chemistry.build_molecule (geometry
+only, no SCF) and this module's own circuit builders -- only for a point the
+bundle doesn't have yet. Once the bundle is built for every saved scan point,
+this is the one view in the dashboard that no longer needs either package
+installed to run (PRD NFR-08).
 """
 
 import io
+import json
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import numpy as np
 import plotly.graph_objects as go
@@ -22,11 +30,38 @@ ATOM_STYLE = {  # CPK-ish colour, marker size
 DEFAULT_STYLE = ("#ff922b", 24)
 BOND_TOLERANCE = 1.05  # bonds = atom pairs within 5% of the shortest interatomic distance
 
+BUNDLE_DIR = Path(__file__).resolve().parents[1] / "bundle"
+GEOMETRY_CIRCUIT_CACHE_PATH = BUNDLE_DIR / "geometry_circuit_cache.json"
+
+_bundle_cache = None
+
+
+def _load_bundle_cache():
+    global _bundle_cache
+    if _bundle_cache is None:
+        if GEOMETRY_CIRCUIT_CACHE_PATH.exists():
+            with open(GEOMETRY_CIRCUIT_CACHE_PATH, encoding="utf-8") as f:
+                _bundle_cache = json.load(f)
+        else:
+            _bundle_cache = {"molecules": {}}
+    return _bundle_cache
+
 
 # --- pure helpers (no Streamlit; tested in tests/test_viz_molecule_circuit.py) -------------
 
 def geometry(molecule, bond_length):
-    """(symbols, coords in Angstrom, n_orbitals, n_electrons) from build_molecule."""
+    """(symbols, coords in Angstrom, n_orbitals, n_electrons), from the offline
+    bundle's cache if present, else a live chem.chemistry.build_molecule call."""
+    cached = (
+        _load_bundle_cache()["molecules"]
+        .get(molecule, {})
+        .get("bond_lengths", {})
+        .get(f"{bond_length:g}")
+    )
+    if cached:
+        return (cached["symbols"], np.array(cached["coords"]),
+                cached["n_orbitals"], cached["n_electrons"])
+
     from chem.chemistry import build_molecule
 
     mol = build_molecule(molecule, bond_length=bond_length)
@@ -76,6 +111,16 @@ _QISKIT_THREAD = ThreadPoolExecutor(max_workers=1, thread_name_prefix="viz-qiski
 @st.cache_data(show_spinner=False)
 def _circuit_png(ansatz, n_orbitals, n_electrons):
     return _QISKIT_THREAD.submit(_draw_circuit, ansatz, n_orbitals, n_electrons).result()
+
+
+def _cached_circuit_png(molecule, ansatz, n_orbitals, n_electrons):
+    """Bundle cache first (no Qiskit call); live _circuit_png for anything not cached."""
+    cached = _load_bundle_cache()["molecules"].get(molecule, {}).get("circuits", {}).get(ansatz)
+    if cached:
+        png_path = BUNDLE_DIR / cached["png_path"]
+        if png_path.exists():
+            return png_path.read_bytes(), cached["cost"], cached["truncated_from"]
+    return _circuit_png(ansatz, n_orbitals, n_electrons)
 
 
 def _draw_circuit(ansatz, n_orbitals, n_electrons):
@@ -149,7 +194,7 @@ def render(data, molecule, ansatz):
             return
         st.markdown(f"**{ansatz} circuit** ({2 * n_orbitals} qubits)")
         with st.spinner("Building circuit…"):
-            png, cost, total = _circuit_png(ansatz, n_orbitals, n_electrons)
+            png, cost, total = _cached_circuit_png(molecule, ansatz, n_orbitals, n_electrons)
         if png is None:
             st.info(f"No circuit builder registered for '{ansatz}' in viz/views/molecule_circuit.py.")
             return
