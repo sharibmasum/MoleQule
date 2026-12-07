@@ -2,10 +2,13 @@
 
 import json
 
+import pytest
+
 from viz.data import (
     ANSATZ_SCAN_PATH,
     CLASSICAL_SCAN_PATH,
     COMPARISON_REPORT_PATH,
+    REPO_ROOT,
     VQE_BOND_SCAN_PATH,
     circuit_cost,
     list_ansatzes,
@@ -163,7 +166,8 @@ def test_app_runs_on_every_molecule_and_view():
         for view in VIEWS:
             at.sidebar.radio[0].set_value(view).run()
             assert not at.exception, (molecule, view)
-            
+
+
 def test_circuit_cost_returns_none_when_absent():
     data = load_scan_data()
     assert circuit_cost(data, "H2", "uccsd") is None
