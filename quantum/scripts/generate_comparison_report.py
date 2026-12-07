@@ -15,6 +15,11 @@ TOLERANCE_MHA = 1.6
 FCI_ENERGY_TOLERANCE_HA = 1e-8
 MOLECULES = ("H2", "LiH", "H4", "H6")
 CALIBRATION_MOLECULES = {"H2", "LiH"}
+# MOLEQ-43: N2's UCCSD VQE is measured-infeasible on available hardware (see
+# _classical_only_note), not just unrun -- every point here is classical-only
+# (CCSD(T)/FCI/HF), with vqe_* and adapt_vqe_* fields null, same schema as
+# every other molecule (PRD §9.1/§9.2), never a separate report shape.
+CLASSICAL_ONLY_MOLECULES = ("N2",)
 
 
 def _read_json(path):
@@ -65,6 +70,20 @@ def _honest_framing_note(n_det, cost_entry):
     )
 
 
+def _classical_only_note(n_det):
+    return (
+        f"Classical reference only (HF/CCSD(T)/FCI): N2's UCCSD VQE is measured-"
+        "infeasible on current hardware, not merely unrun. 20 qubits / 609 UCCSD "
+        "parameters / 2,951 Pauli terms; a single noiseless StatevectorEstimator "
+        "energy evaluation measured ~120 s, and a single ADAPT-VQE pool-gradient "
+        "evaluation over its 609-operator pool measured ~16 s -- full convergence "
+        "at every one of 8 scan points would be days of compute (PRD §2/§10, "
+        f"MOLEQ-43). FCI itself stays cheap ({n_det} determinants): this is a "
+        "classical-method comparison (CCSD(T) vs. FCI), not a quantum result, "
+        "and not a hardware-advantage claim (PRD §3)."
+    )
+
+
 def build_report(classical_data, vqe_data, costs=None, adapt_data=None):
     """Join saved scans and return the report; no chemistry or VQE is run here.
 
@@ -104,7 +123,45 @@ def build_report(classical_data, vqe_data, costs=None, adapt_data=None):
     if missing_molecules:
         raise ValueError(f"Missing comparison data for: {sorted(missing_molecules)}")
 
+    classical_only_keys = sorted(
+        key for key in classical_by_key if key[0] in CLASSICAL_ONLY_MOLECULES
+    )
+
     points = []
+    for key in classical_only_keys:
+        classical = classical_by_key[key]
+        fci_classical = classical["exact_energy_ha"]
+        ccsd_t_energy = classical.get("ccsd_t_energy_ha")
+        ccsd_t_error = (
+            abs(ccsd_t_energy - fci_classical) * 1000 if ccsd_t_energy is not None else None
+        )
+        cost_entry = costs.get("molecules", {}).get(key[0]) or {}
+        n_qubits = 2 * cost_entry["n_orb"] if cost_entry.get("n_orb") is not None else None
+        points.append(
+            {
+                "molecule": key[0],
+                "geometry_kind": classical.get("geometry_kind", "diatomic"),
+                "ansatz": None,
+                "bond_length_angstrom": classical["bond_length_angstrom"],
+                "n_qubits": n_qubits,
+                "hf_energy_ha": classical["hf_energy_ha"],
+                "ccsd_t_energy_ha": ccsd_t_energy,
+                "exact_energy_ha": fci_classical,
+                "vqe_energy_ha": None,
+                "vqe_error_mha": None,
+                "ccsd_t_error_mha": ccsd_t_error,
+                "vqe_converged": None,
+                "ccsd_t_converged": classical.get(
+                    "ccsd_t_converged", ccsd_t_energy is not None
+                ),
+                "energy_ordering_ok": classical.get("energy_ordering_ok", False),
+                "adapt_vqe_energy_ha": None,
+                "adapt_vqe_error_mha": None,
+                "adapt_vqe_converged": None,
+                "adapt_vqe_n_operators": None,
+            }
+        )
+
     for key in matched_keys:
         classical = classical_by_key[key]
         vqe = vqe_by_key[key]
@@ -206,6 +263,31 @@ def build_report(classical_data, vqe_data, costs=None, adapt_data=None):
                 "n_det_fci": n_det,
                 "max_adapt_vqe_error_mha": max(adapt_errors, default=None),
                 "note": _honest_framing_note(n_det, cost_entry),
+            }
+        )
+
+    for molecule in CLASSICAL_ONLY_MOLECULES:
+        molecule_points = [row for row in points if row["molecule"] == molecule]
+        if not molecule_points:
+            continue  # N2's classical scan hasn't been run yet -- omit, don't crash
+        ccsd_t_points = [
+            row for row in molecule_points if row["ccsd_t_error_mha"] is not None
+        ]
+        cost_entry = costs.get("molecules", {}).get(molecule)
+        n_det = _n_det_fci(molecule, molecule_points[0], costs)
+
+        summary.append(
+            {
+                "molecule": molecule,
+                "gap_observed": None,  # no VQE ran at all -- not "no gap", simply unknown
+                "max_ccsd_t_error_mha": max(
+                    (row["ccsd_t_error_mha"] for row in ccsd_t_points), default=None,
+                ),
+                "max_vqe_error_mha": None,
+                "bond_length_of_max_gap_angstrom": None,
+                "n_det_fci": n_det,
+                "max_adapt_vqe_error_mha": None,
+                "note": _classical_only_note(n_det),
             }
         )
 
