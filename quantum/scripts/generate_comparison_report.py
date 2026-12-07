@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CLASSICAL_SCAN_PATH = ROOT / "chem" / "data" / "classical_scan_results.json"
 VQE_SCAN_PATH = ROOT / "quantum" / "data" / "vqe_bond_scan_results.json"
 CLASSICAL_COSTS_PATH = ROOT / "chem" / "data" / "classical_costs.json"
+ADAPT_SCAN_PATH = ROOT / "quantum" / "data" / "adapt_vqe_scan_results.json"
 REPORT_FILENAME = "comparison_report.json"
 TOLERANCE_MHA = 1.6
 FCI_ENERGY_TOLERANCE_HA = 1e-8
@@ -64,9 +65,16 @@ def _honest_framing_note(n_det, cost_entry):
     )
 
 
-def build_report(classical_data, vqe_data, costs=None):
-    """Join saved scans and return the report; no chemistry or VQE is run here."""
+def build_report(classical_data, vqe_data, costs=None, adapt_data=None):
+    """Join saved scans and return the report; no chemistry or VQE is run here.
+
+    `adapt_data` (optional, AA-02) holds the ADAPT-VQE re-runs of the points UCCSD
+    flagged. It is reported next to UCCSD, never in place of it: every point keeps
+    its UCCSD fields, and the `adapt_vqe_*` fields are null where ADAPT-VQE was
+    not run.
+    """
     costs = costs or {}
+    adapt_by_key = _index_rows(adapt_data["points"], "ADAPT-VQE") if adapt_data else {}
     classical_rows = [
         {**row, "molecule": molecule}
         for molecule, rows in classical_data.items()
@@ -113,6 +121,7 @@ def build_report(classical_data, vqe_data, costs=None):
                 f"classical={fci_classical}, VQE={fci_vqe}"
             )
 
+        adapt = adapt_by_key.get(key)
         ccsd_t_energy = classical.get("ccsd_t_energy_ha")
         ccsd_t_error = (
             abs(ccsd_t_energy - fci_classical) * 1000
@@ -139,6 +148,12 @@ def build_report(classical_data, vqe_data, costs=None):
                     "ccsd_t_converged", ccsd_t_energy is not None
                 ),
                 "energy_ordering_ok": classical.get("energy_ordering_ok", False),
+                "adapt_vqe_energy_ha": adapt["final_energy"] if adapt else None,
+                "adapt_vqe_error_mha": (
+                    abs(adapt["final_energy"] - fci_classical) * 1000 if adapt else None
+                ),
+                "adapt_vqe_converged": adapt["converged"] if adapt else None,
+                "adapt_vqe_n_operators": adapt["n_operators"] if adapt else None,
             }
         )
 
@@ -166,6 +181,11 @@ def build_report(classical_data, vqe_data, costs=None):
         representative_point = molecule_points[0]
         cost_entry = costs.get("molecules", {}).get(molecule)
         n_det = _n_det_fci(molecule, representative_point, costs)
+        adapt_errors = [
+            row["adapt_vqe_error_mha"]
+            for row in molecule_points
+            if row["adapt_vqe_error_mha"] is not None
+        ]
 
         summary.append(
             {
@@ -184,6 +204,7 @@ def build_report(classical_data, vqe_data, costs=None):
                     else None
                 ),
                 "n_det_fci": n_det,
+                "max_adapt_vqe_error_mha": max(adapt_errors, default=None),
                 "note": _honest_framing_note(n_det, cost_entry),
             }
         )
@@ -218,6 +239,16 @@ def _plot_molecule(molecule, points, summary, output_path):
     fig, axis = plt.subplots(figsize=(9, 5.5))
     axis.plot(lengths, vqe_errors, marker="o", label="|VQE - FCI|")
     axis.plot(lengths, ccsd_t_errors, marker="s", label="|CCSD(T) - FCI|")
+    adapt_points = [row for row in molecule_points if row["adapt_vqe_error_mha"] is not None]
+    if adapt_points:
+        axis.plot(
+            [row["bond_length_angstrom"] for row in adapt_points],
+            [row["adapt_vqe_error_mha"] for row in adapt_points],
+            marker="^",
+            linestyle=":",
+            color="tab:green",
+            label="|ADAPT-VQE - FCI| (UCCSD-flagged points only)",
+        )
     unconverged_points = [row for row in molecule_points if not row["vqe_converged"]]
     if unconverged_points:
         axis.scatter(
@@ -276,7 +307,8 @@ def generate_report(output_dir=None):
     classical_data = _read_json(CLASSICAL_SCAN_PATH)
     vqe_data = _read_json(VQE_SCAN_PATH)
     costs = _read_json(CLASSICAL_COSTS_PATH) if CLASSICAL_COSTS_PATH.exists() else {}
-    report = build_report(classical_data, vqe_data, costs)
+    adapt_data = _read_json(ADAPT_SCAN_PATH) if ADAPT_SCAN_PATH.exists() else None
+    report = build_report(classical_data, vqe_data, costs, adapt_data)
 
     output_dir.mkdir(parents=True, exist_ok=True)
     report_path = output_dir / REPORT_FILENAME
