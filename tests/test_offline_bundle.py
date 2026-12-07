@@ -112,7 +112,10 @@ def test_every_exported_figure_carries_a_non_empty_honest_framing_note(monkeypat
     assert captured  # the spy actually intercepted calls
     for name, note in captured.items():
         assert note.strip()
-        assert note == FRAMING_NOTE  # PES/convergence figures use the dashboard-wide banner
+        assert note.startswith(FRAMING_NOTE)  # every figure includes the dashboard-wide banner
+        if "_convergence" in name:
+            # MOLEQ-55 finding: UCCSD/ADAPT-VQE traces don't share a step unit.
+            assert "trace step" in note
 
 
 def test_n2_accuracy_gap_figure_uses_n2s_own_classical_only_note():
