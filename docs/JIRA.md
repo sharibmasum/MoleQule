@@ -7,7 +7,7 @@ Companion to **PRD.md** (v2.0). PRD.md is the source of truth for *what* we buil
 ## 0. Instructions for the Jira agent
 
 1. **Connect.** Use the Atlassian connector and find the Jira site and project **`MOLEQ`** (the key already in use — see existing commit messages like `MOLEQ-28`, `MOLEQ-29`). If `MOLEQ` doesn't exist or you can't write to it, stop and ask the human. Don't create a project.
-2. **Find the people.** Look up the account IDs of **Ahsan Ali, Kareem Aljazairi, Khadigha Osman, Liza Mehrali, Sanad Nassar** by display name. If a name matches more than one user, or none, stop and ask. Never guess an assignee.
+2. **Find the people.** Look up the account IDs of **Ahsan Raja, Kareem Aljazairi, Khadigha Osman, Liza Mehrali, Sanad Nassar** by display name. If a name matches more than one user, or none, stop and ask. Never guess an assignee.
 3. **Avoid duplicates.** Before creating any issue, search `project = MOLEQ AND summary ~ "<Ref>"` (for example `"KO-01"`). If it exists, skip it and record the existing key.
 4. **Create epics first** (§3), then every ticket in §5 as a **Task** whose parent is its epic.
    - Summary: `<Ref> · <Title>`, for example `KO-01 · H4/H6 geometry and scan-grid definitions`.
@@ -42,13 +42,13 @@ Setup: see JIRA.md §2 (<subsection>) if relevant.
 
 | Person | Area | Area label |
 |---|---|---|
-| **Khadigha Osman** | Strong-correlation geometries & classical scans (H₄/H₆/N₂, classical cost instrumentation) **+ the PES dashboard view and the N₂ scan+comparison stretch ticket (v2.2 rebalance)** | `area-chem`, `area-viz` |
+| **Khadigha Osman** | Strong-correlation geometries & classical scans (H₄/H₆/N₂, classical cost instrumentation) **+ the N₂ scan+comparison stretch ticket (v2.2 rebalance)** | `area-chem` |
 | **Liza Mehrali** | Test coverage for the VQE/scan pipeline, CI wiring **+ the convergence/circuit-cost view and CTS demo packaging (v2.2 rebalance)** | `area-testing`, `area-viz` |
-| **Sanad Nassar** | CCSD(T)-vs-VQE-vs-FCI comparison report **+ the dashboard shell and its own headline accuracy-gap chart (v2.2 rebalance)** | `area-benchmark`, `area-viz` |
-| **Ahsan Ali** | ADAPT-VQE fallback, qubit-reduction (unchanged — already a full load on its own) | `area-ansatz` |
+| **Sanad Nassar** | CCSD(T)-vs-VQE-vs-FCI comparison report **+ the dashboard shell, the PES view, and its own headline accuracy-gap chart** (VZ-02/KO-01 were planned to move to Khadigha under the v2.2 rebalance but were never reassigned in Jira, so Sanad completed both himself — confirmed by commit authorship) | `area-benchmark`, `area-chem`, `area-viz` |
+| **Ahsan Raja** | ADAPT-VQE fallback, qubit-reduction (unchanged — already a full load on its own) | `area-ansatz` |
 | **Kareem Aljazairi** | Noise modeling **+ the real-hardware run and the 3D molecule/circuit viewer, so Phase 2/3 work isn't zero for him (v2.2 rebalance)** | `area-noise`, `area-viz` |
 
-**v2.2 note:** every row above now carries roughly the same load (10–13 story points — PRD §12 has the full table). EP-5 is deliberately spread across four of the five people rather than concentrated on two, and SN-03/SN-04 moved off Sanad for the same reason. §7 below lists every cross-person dependency this creates.
+**v2.2 note:** the plan was for every row above to carry roughly the same load (10–13 story points). In practice Khadigha's dropped to 7 and Sanad's rose to 18 once KO-01/VZ-02 stayed with him (PRD §12 has the full corrected table — see its 2026-12-07 correction note, MOLEQ-62). EP-5 is deliberately spread across people rather than concentrated on one or two, and SN-03/SN-04 moved off Sanad for the same reason. §7 below lists every cross-person dependency this creates.
 
 ---
 
@@ -91,11 +91,11 @@ IBM_QUANTUM_INSTANCE=
 ### 2.4 Read before building
 
 - **Everyone:** [docs/PRD.md](PRD.md) in full, especially §3 (locked decisions — the honest-framing rule is not optional), §6 (functional requirements), §9 (result/data schema — the `note` field in §9.2 is required, not decoration), and §13 (which doc in `docs/` your feature needs).
-- **Khadigha, Sanad:** PRD §5.2 (the strong-correlation benchmark workflow) before starting KO-01 or SN-01/02 — the classical and VQE scans have to agree on the same geometry/grid definitions, or the comparison report in §9.2 can't join them correctly.
+- **Sanad:** PRD §5.2 (the strong-correlation benchmark workflow) before starting KO-01 or SN-01/02 — the classical and VQE scans have to agree on the same geometry/grid definitions, or the comparison report in §9.2 can't join them correctly.
 - **Ahsan:** PRD §11 Gate P2-3 — ADAPT-VQE (AA-02) only gets built if the decision check (AA-01) triggers it from real data, not a guess made before the H₄/H₆ scan finishes.
 - **Kareem:** PRD §11 Phase 3 gates before starting KA-01 (noise model) or SN-04 (hardware run, moved to him in v2.2) — both depend on knowing which Phase 2 molecule actually showed a VQE/CCSD(T) gap; don't pick one arbitrarily. Also read PRD §5.5 before starting VZ-05 — it reuses `qubit_mapping.py`'s ansatz builders directly, and VZ-01 (Sanad's dashboard shell) has to exist first.
-- **Sanad:** also read PRD §2's new visualization scope and §11 Gate P2-5 before starting VZ-01/VZ-03 — VZ-03 renders your own SN-02 comparison-report JSON verbatim, including the `note` field, so it can't start until SN-02 lands.
-- **Khadigha:** also read PRD §5.5 before starting VZ-02 — it plots your own classical scan data, and depends on VZ-01 (Sanad's dashboard shell) existing first. SN-03 (N₂ scan+comparison, stretch, moved to you in v2.2) extends your own KO-02 geometry but needs Sanad's SN-02 pattern — read §5.2 for that half.
+- **Sanad:** also read PRD §2's new visualization scope and §11 Gate P2-5 before starting VZ-01/VZ-02/VZ-03 — VZ-03 renders your own SN-02 comparison-report JSON verbatim, including the `note` field, so it can't start until SN-02 lands; VZ-02 plots your own KO-01 geometry/classical data.
+- **Khadigha:** SN-03 (N₂ scan+comparison, stretch, moved to you in v2.2) extends your own KO-02 geometry but needs Sanad's SN-02 pattern — read PRD §5.2 for that half.
 - **Liza:** also read PRD §5.5 before starting VZ-04/VZ-06 (both moved to you in v2.2) — both depend on VZ-01 (Sanad's shell), and VZ-06 additionally needs every other view (VZ-02/VZ-03/VZ-05) finished before it can package the demo.
 
 ---
@@ -105,11 +105,11 @@ IBM_QUANTUM_INSTANCE=
 | Epic ref | Name | Owner | PRD refs |
 |---|---|---|---|
 | EP-0 | Test coverage & CI | Liza Mehrali | FR-30, FR-38, Gate H4 |
-| EP-1 | Strong-correlation geometries & classical scans | Khadigha Osman | FR-31, NFR-06, Gate P2-1, Gate P2-4 |
+| EP-1 | Strong-correlation geometries & classical scans | Khadigha Osman (KO-01 completed by Sanad Nassar — see §5) | FR-31, NFR-06, Gate P2-1, Gate P2-4 |
 | EP-2 | Comparison report & honest framing | Sanad Nassar (lead), Khadigha Osman (SN-03), Kareem Aljazairi (SN-04) | FR-32, FR-34, FR-36, Gate P2-2, Gate P2-4, Gate H2 |
-| EP-3 | ADAPT-VQE fallback & qubit reduction | Ahsan Ali | FR-33, FR-37, Gate P2-3, Gate H3 |
+| EP-3 | ADAPT-VQE fallback & qubit reduction | Ahsan Raja | FR-33, FR-37, Gate P2-3, Gate H3 |
 | EP-4 | Noise modeling | Kareem Aljazairi | FR-35, Gate H1 |
-| EP-5 | Interactive visualization & CTS demo | Sanad Nassar (lead, VZ-01/VZ-03), Khadigha Osman (VZ-02), Liza Mehrali (VZ-04/VZ-06), Kareem Aljazairi (VZ-05) | FR-39–44, NFR-07, NFR-08, Gate P2-5 |
+| EP-5 | Interactive visualization & CTS demo | Sanad Nassar (lead, VZ-01/VZ-02/VZ-03), Liza Mehrali (VZ-04/VZ-06), Kareem Aljazairi (VZ-05) | FR-39–44, NFR-07, NFR-08, Gate P2-5 |
 
 Epic description: "See PRD.md. Tickets under this epic: `<refs>`."
 
@@ -153,9 +153,9 @@ Every ticket's **Blocked by** says exactly what it waits on. Plain refs (e.g. `K
 ### EP-1 · Strong-correlation geometries & classical scans
 
 #### KO-01 · H₄ (square) and H₆ (linear chain) geometry + bond-length grid definitions
-- **Owner:** Khadigha Osman · **Phase 2** · Size M · Labels: `area-chem`, `phase-2`, `gate-P2-1` · Blocked by: none · PRD §6 FR-31, §9.1
+- **Owner:** Sanad Nassar (planned for Khadigha Osman under the v2.2 rebalance, but never reassigned in Jira; Sanad completed it himself alongside SN-01 — confirmed by commit authorship, MOLEQ-62) · **Phase 2** · Size M · Labels: `area-chem`, `phase-2`, `gate-P2-1` · Blocked by: none · PRD §6 FR-31, §9.1
 - Extend `chem/chemistry.py`'s molecule-building path (and `chem/run_classical_scan.py`'s grid pattern) to square H₄ and a uniform-spacing linear H₆ chain, STO-3G, each grid spanning from near-equilibrium out past the point CCSD(T) is expected to visibly degrade. `classical_references()` must return HF/CCSD(T)/FCI for every new point without changing any existing H₂/LiH result (NFR-01-style regression guarantee).
-- **SN-01 (below) is ⚠️ blocked on this ticket.**
+- **SN-01 (below) is blocked on this ticket (same owner).**
 - **Acceptance:**
   - [ ] Every new grid point's energy ordering (`HF ≥ CCSD(T) ≥ FCI`, within numerical tolerance) is checked the way `run_classical_scan.py` already checks it for H₂/LiH.
   - [ ] Existing `classical_scan_results.json` entries for H₂/LiH are byte-for-byte unchanged.
@@ -175,7 +175,7 @@ Every ticket's **Blocked by** says exactly what it waits on. Plain refs (e.g. `K
 ### EP-2 · Comparison report & honest framing
 
 #### SN-01 · Extend the VQE bond-length scan to H₄/H₆
-- **Owner:** Sanad Nassar · **Phase 2** · Size M · Labels: `area-benchmark`, `phase-2`, `gate-P2-1` · **Blocked by: KO-01 ⚠️ cross-person (needs the geometry/grid definitions first)** · PRD §6 FR-31 (VQE side), §5.2
+- **Owner:** Sanad Nassar · **Phase 2** · Size M · Labels: `area-benchmark`, `phase-2`, `gate-P2-1` · Blocked by: KO-01 (self — Sanad ended up owning both; see KO-01's note) · PRD §6 FR-31 (VQE side), §5.2
 - Extend `quantum/scripts/run_scan.py` / `quantum/scan_config.py`'s `BOND_LENGTHS` and `build_point` to H₄/H₆, running the existing UCCSD pipeline unchanged. Flag (don't hide) any point that misses chemical accuracy — same convention the H₂/LiH scan already follows.
 - **Acceptance:**
   - [ ] Every H₄/H₆ point appears in `vqe_bond_scan_results.json` with `converged` set correctly; a flagged point still has a saved energy and iteration count, not a missing row.
@@ -202,20 +202,20 @@ Every ticket's **Blocked by** says exactly what it waits on. Plain refs (e.g. `K
 ### EP-3 · ADAPT-VQE fallback & qubit reduction
 
 #### AA-01 · Decision check: does UCCSD hold chemical accuracy across H₄/H₆?
-- **Owner:** Ahsan Ali · **Phase 2** · Size S · Labels: `area-ansatz`, `phase-2`, `gate-P2-3` · **Blocked by: SN-02 ⚠️ cross-person (needs the comparison report's real numbers, not a guess)** · PRD §6 FR-33, §11 Gate P2-3
+- **Owner:** Ahsan Raja · **Phase 2** · Size S · Labels: `area-ansatz`, `phase-2`, `gate-P2-3` · **Blocked by: SN-02 ⚠️ cross-person (needs the comparison report's real numbers, not a guess)** · PRD §6 FR-33, §11 Gate P2-3
 - The team sets the exact failure-rate threshold **before** this ticket starts (so it isn't picked after seeing the data — PRD §11's explicit instruction). Check SN-02's H₄/H₆ results against that threshold and record the outcome either way, even if it doesn't trigger ADAPT-VQE.
 - **Acceptance:**
   - [ ] The threshold used is recorded in `docs/strong-correlation-benchmark.md` (PRD §13) before the check runs, with a timestamp or commit reference proving it predates the result.
 
 #### AA-02 · ADAPT-VQE ansatz implementation (conditional)
-- **Owner:** Ahsan Ali · **Phase 2** · Size L · Labels: `area-ansatz`, `phase-2`, `gate-P2-3` · Blocked by: AA-01 — **only created/started if AA-01's check triggers it** · PRD §6 FR-33
+- **Owner:** Ahsan Raja · **Phase 2** · Size L · Labels: `area-ansatz`, `phase-2`, `gate-P2-3` · Blocked by: AA-01 — **only created/started if AA-01's check triggers it** · PRD §6 FR-33
 - Operator pool of single/double excitations (the same space UCCSD draws from), gradient-based operator selection, grown one operator at a time until convergence or a pool-exhaustion/iteration cap. Re-run only the molecule(s)/points that failed under UCCSD; report both ansatzes side by side in SN-02's comparison report, not as a silent replacement.
 - **Acceptance:**
   - [ ] Every re-run point records which ansatz (`uccsd` or `adapt_vqe`) produced it (PRD §9.1).
   - [ ] SN-02's comparison report is updated to show both ansatzes' results for the affected molecule(s).
 
 #### AA-03 · Qubit-reduction technique
-- **Owner:** Ahsan Ali · **Phase 3** · Size L · Labels: `area-ansatz`, `phase-3`, `gate-H3` · Blocked by: SN-02 (needs to know which molecule is the qubit-ceiling case worth reducing) · PRD §6 FR-37
+- **Owner:** Ahsan Raja · **Phase 3** · Size L · Labels: `area-ansatz`, `phase-3`, `gate-H3` · Blocked by: SN-02 (needs to know which molecule is the qubit-ceiling case worth reducing) · PRD §6 FR-37
 - Symmetry/parity-based qubit reduction or active-space selection, benchmarked against the un-reduced qubit count on at least one Phase 2 molecule.
 - **Acceptance:**
   - [ ] The qubit-count/accuracy trade-off is reported as numbers (qubits before/after, error before/after), not a qualitative claim.
@@ -231,7 +231,7 @@ Every ticket's **Blocked by** says exactly what it waits on. Plain refs (e.g. `K
 
 ### EP-5 · Interactive visualization & CTS demo (new, v2.1; ownership rebalanced v2.2)
 
-Spread across four of the five people, not concentrated on two, so nobody — Kareem specifically — is left with zero Phase 2 work: **Sanad Nassar** (VZ-01 dashboard shell, VZ-03 headline chart — his own SN-02 data), **Khadigha Osman** (VZ-02 PES view — her own classical data), **Liza Mehrali** (VZ-04 convergence view, VZ-06 CTS packaging — testing-flavored), **Kareem Aljazairi** (VZ-05 3D/circuit viewer). All labeled `area-viz` in addition to their existing area label. Core Phase 2 scope, not stretch — PRD §2 v2.1. Every view ticket (VZ-02/VZ-03/VZ-04/VZ-05) is cross-person blocked by Sanad's VZ-01 shell; VZ-06 is cross-person blocked by all three of the others — see §7.
+Planned across four of the five people, not concentrated on two, so nobody — Kareem specifically — is left with zero Phase 2 work: **Sanad Nassar** (VZ-01 dashboard shell, VZ-03 headline chart — his own SN-02 data), **Khadigha Osman** (VZ-02 PES view — her own classical data), **Liza Mehrali** (VZ-04 convergence view, VZ-06 CTS packaging — testing-flavored), **Kareem Aljazairi** (VZ-05 3D/circuit viewer). In practice, VZ-02's Jira assignment was never moved off Sanad, so he completed it himself alongside VZ-01/VZ-03 (confirmed by commit authorship, MOLEQ-62) — three of the five within this epic, not four; Khadigha's Phase 2 load stays even via KO-02/KO-03/SN-03 instead (PRD §12). All labeled `area-viz` in addition to their existing area label. Core Phase 2 scope, not stretch — PRD §2 v2.1. VZ-03/VZ-04/VZ-05 are cross-person blocked by Sanad's VZ-01 shell; VZ-02 is now same-owner sequencing; VZ-06 is cross-person blocked by the others — see §7.
 
 #### VZ-01 · Dashboard scaffold & data layer
 - **Owner:** Sanad Nassar · **Phase 2** · Size M · Labels: `area-benchmark`, `area-viz`, `phase-2` · Blocked by: none · PRD §6 FR-39
@@ -241,8 +241,8 @@ Spread across four of the five people, not concentrated on two, so nobody — Ka
   - [ ] Adding a new molecule's rows to the existing JSON files (no code change) makes it selectable in the app.
 
 #### VZ-02 · Potential-energy-curve view (HF / CCSD(T) / FCI / VQE)
-- **Owner:** Khadigha Osman (moved from Sanad, v2.2 rebalance) · **Phase 2** · Size M · Labels: `area-chem`, `area-viz`, `phase-2` · **Blocked by: VZ-01 ⚠️ cross-person (Sanad's dashboard shell)** · Soft/conditional dep: SN-01 (H₄/H₆ scan data, for full molecule coverage) · PRD §6 FR-40
-- Per-molecule view plotting HF/CCSD(T)/FCI/VQE energy against bond length (ring-side length for H₄), with a slider or point selector matching the existing scan grid. Ships against H₂/LiH today; H₄/H₆/N₂ appear automatically once SN-01/KO-02/SN-03 add their rows to the same JSON shape (PRD §9.1). Owned by Khadigha — it's her own classical data being plotted.
+- **Owner:** Sanad Nassar (planned for Khadigha Osman under the v2.2 rebalance, but never reassigned in Jira; Sanad completed it himself alongside VZ-01 — confirmed by commit authorship, MOLEQ-62) · **Phase 2** · Size M · Labels: `area-chem`, `area-viz`, `phase-2` · Blocked by: VZ-01 (self) · Soft/conditional dep: SN-01 (H₄/H₆ scan data, for full molecule coverage) · PRD §6 FR-40
+- Per-molecule view plotting HF/CCSD(T)/FCI/VQE energy against bond length (ring-side length for H₄), with a slider or point selector matching the existing scan grid. Ships against H₂/LiH today; H₄/H₆/N₂ appear automatically once SN-01/KO-02/SN-03 add their rows to the same JSON shape (PRD §9.1).
 - **Acceptance:**
   - [ ] Every curve states which tolerance/reference it's measured against (PRD NFR-03), matching the underlying JSON row.
   - [ ] A flagged (`converged: false`) point is visibly marked on the curve, not silently omitted (PRD NFR-02).
@@ -269,7 +269,7 @@ Spread across four of the five people, not concentrated on two, so nobody — Ka
   - [ ] The circuit diagram reflects the actual qubit count and ansatz for the selected point (reuses `qubit_mapping.py`'s builders, not a redrawn approximation).
 
 #### VZ-06 · CTS demo packaging & static figure export
-- **Owner:** Liza Mehrali (moved from Sanad, v2.2 rebalance) · **Phase 2** · Size S · Labels: `area-testing`, `area-viz`, `phase-2`, `gate-P2-5` · Blocked by: VZ-04 (self) · **⚠️ cross-person: VZ-02 (Khadigha), VZ-03 (Sanad), VZ-05 (Kareem) — every other view has to exist before the full demo can be packaged** · PRD §6 FR-44, §7 NFR-08
+- **Owner:** Liza Mehrali (moved from Sanad, v2.2 rebalance) · **Phase 2** · Size S · Labels: `area-testing`, `area-viz`, `phase-2`, `gate-P2-5` · Blocked by: VZ-04 (self) · **⚠️ cross-person: VZ-02 (Sanad), VZ-03 (Sanad), VZ-05 (Kareem) — every other view has to exist before the full demo can be packaged** · PRD §6 FR-44, §7 NFR-08
 - Packages the dashboard (VZ-01–05) as an offline bundle against precomputed JSON — no live PySCF/Qiskit call required to run the demo — and exports a matching set of static figures for the CTS slide deck. Writes `docs/visualization.md` (architecture, data flow, how to run locally/offline, CTS rehearsal checklist). Owned by Liza — packaging/offline verification is close to her test-engineering role.
 - **Acceptance:**
   - [ ] The offline bundle runs with network access and PySCF/Qiskit both disabled, using only the precomputed JSON files.
@@ -281,13 +281,15 @@ Spread across four of the five people, not concentrated on two, so nobody — Ka
 
 | Owner | Phase 2 | Phase 2 (stretch) | Phase 3 |
 |---|---|---|---|
-| Khadigha Osman | KO-01, KO-03, VZ-02 | KO-02, SN-03 | — |
+| Khadigha Osman | KO-03 | KO-02, SN-03 | — |
 | Liza Mehrali | LM-01, VZ-04, VZ-06 | — | LM-02 |
-| Sanad Nassar | SN-01, SN-02, VZ-01, VZ-03 | — | — |
-| Ahsan Ali | AA-01, AA-02 | — | AA-03 |
+| Sanad Nassar | SN-01, SN-02, VZ-01, VZ-02, VZ-03, KO-01 | — | — |
+| Ahsan Raja | AA-01, AA-02 | — | AA-03 |
 | Kareem Aljazairi | VZ-05 | — | KA-01, SN-04 |
 
-**Critical path to Phase 2's main result:** KO-01 (geometry/grids) → SN-01 (VQE scan) → SN-02 (comparison report) → AA-01 (decision check, and AA-02 if triggered). VZ-03 (the presentation layer for that same result) starts in parallel once SN-02 lands. Everything else runs in parallel (KO-03, LM-01, VZ-01/02/04/05) or is stretch/Phase 3 (KO-02, SN-03, SN-04, AA-03, KA-01, LM-02) — v2.2 spread that parallel work across all five people instead of two; see §7 for every cross-person dependency it introduced.
+**Correction (2026-12-07 bug hunt, MOLEQ-62):** KO-01 and VZ-02 were planned to move to Khadigha under the v2.2 rebalance, but the Jira assignment was never applied, and git history confirms Sanad authored both — so this table shows what actually happened, not the original plan.
+
+**Critical path to Phase 2's main result:** KO-01 (geometry/grids) → SN-01 (VQE scan) → SN-02 (comparison report) → AA-01 (decision check, and AA-02 if triggered). VZ-03 (the presentation layer for that same result) starts in parallel once SN-02 lands. Everything else runs in parallel (KO-03, LM-01, VZ-01/02/04/05) or is stretch/Phase 3 (KO-02, SN-03, SN-04, AA-03, KA-01, LM-02) — v2.2 planned to spread that parallel work across all five people instead of two (in practice KO-01/VZ-02 stayed with Sanad — see the correction above); see §7 for every cross-person dependency it introduced.
 
 ---
 
@@ -297,16 +299,16 @@ This is the complete list of places one person's ticket is blocked by a *differe
 
 | Blocked ticket | Owner | Waits on | Owner | Why |
 |---|---|---|---|---|
-| SN-01 (VQE scan extension) | Sanad | KO-01 (geometry/grids) | Khadigha | The VQE scan needs the same geometry and bond-length grid the classical scan uses, or the two can't be compared point-for-point |
 | AA-01 (UCCSD decision check) | Ahsan | SN-02 (comparison report) | Sanad | The decision to build ADAPT-VQE must come from the real comparison data, not a guess made before it exists |
 | KA-01 (noise model) | Kareem | SN-02 (comparison report) | Sanad | Noise modeling targets whichever molecule showed the real gap — that's only known once the comparison report exists |
 | AA-03 (qubit reduction) | Ahsan | SN-02 (comparison report) | Sanad | The qubit-ceiling case to optimize is a finding, not a guess |
 | SN-03 (N₂ scan + comparison, stretch) | Khadigha | SN-02 (comparison report) | Sanad | Reuses Sanad's comparison-report generator pattern, not a guess at the format |
-| VZ-02 (PES curve view) | Khadigha | VZ-01 (dashboard shell) | Sanad | The view plugs into Sanad's dashboard shell — can't be built before that shell exists |
-| VZ-04 (convergence/circuit-cost view) | Liza | VZ-01 (dashboard shell) | Sanad | Same reasoning as VZ-02 |
-| VZ-05 (3D molecule + circuit viewer) | Kareem | VZ-01 (dashboard shell) | Sanad | Same reasoning as VZ-02 |
-| VZ-06 (CTS demo packaging) | Liza | VZ-02, VZ-03, VZ-05 | Khadigha, Sanad, Kareem | Packaging needs every other view finished, not just Liza's own VZ-04 — the most cross-cutting ticket in the epic |
+| VZ-04 (convergence/circuit-cost view) | Liza | VZ-01 (dashboard shell) | Sanad | The view plugs into Sanad's dashboard shell — can't be built before that shell exists |
+| VZ-05 (3D molecule + circuit viewer) | Kareem | VZ-01 (dashboard shell) | Sanad | Same reasoning as VZ-04 |
+| VZ-06 (CTS demo packaging) | Liza | VZ-02, VZ-03, VZ-05 | Sanad, Sanad, Kareem | Packaging needs every other view finished, not just Liza's own VZ-04 — the most cross-cutting ticket in the epic |
 
 **Not a hard blocker:** SN-04 (real-hardware run, now Kareem's) waits on Phase 2's gates passing as a whole, not on one specific person's ticket — it's a phase-level gate, not a cross-person ticket dependency.
 
-**Practical takeaway:** Sanad's SN-02 (the comparison report) is still the single highest-leverage ticket in Phase 2 — now five other tickets across four different people (AA-01, AA-03, KA-01, SN-03, and every VZ ticket transitively through VZ-01/VZ-03) wait on its numbers or his dashboard shell. **v2.2 trade-off, stated plainly:** spreading EP-2/EP-5 across all five people — so nobody has zero Phase 2/3 tickets and no two people carry the whole load — means more handoffs than the old two-person split had (nine cross-person edges here versus four before). Every one is listed above rather than discovered mid-sprint. Where one person owns both halves of a dependency (KO-02→KO-03, LM-01→LM-02, AA-01→AA-02, VZ-04→VZ-06), it's deliberately kept that way so it's an internal priority call, not a blocker on someone else.
+**Correction (2026-12-07 bug hunt, MOLEQ-62):** this table used to list SN-01←KO-01 and VZ-02←VZ-01 as cross-person edges (Sanad waiting on Khadigha). Both turned out to be the same person — Sanad completed KO-01 and VZ-02 himself after the planned move to Khadigha was never applied in Jira — so per this doc's own convention (§5: "plain refs are same-person, sequencing-only"), they're no longer cross-person and are removed from this table. See KO-01/VZ-02 in §5 and the corrected tables in §6 and PRD §12.
+
+**Practical takeaway:** Sanad's SN-02 (the comparison report) is still the single highest-leverage ticket in Phase 2 — four other tickets across three different people (AA-01, AA-03, KA-01, SN-03) wait on its numbers, plus every VZ ticket transitively through his VZ-01 shell. **v2.2 trade-off, stated plainly:** spreading EP-2/EP-5 across all five people — so nobody has zero Phase 2/3 tickets and no two people carry the whole load — means more handoffs than the old two-person split had (seven cross-person edges here versus four before, down from a planned nine — two of the planned nine turned out to be same-person once KO-01/VZ-02 stayed with Sanad). Every remaining one is listed above rather than discovered mid-sprint. Where one person owns both halves of a dependency (KO-01→SN-01, VZ-01→VZ-02, KO-02→KO-03, LM-01→LM-02, AA-01→AA-02, VZ-04→VZ-06), it's deliberately kept that way so it's an internal priority call, not a blocker on someone else.
