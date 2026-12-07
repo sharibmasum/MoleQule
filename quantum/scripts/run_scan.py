@@ -21,6 +21,13 @@ A point that still misses chemical accuracy is FLAGGED in the results
 (converged = false) rather than asserted away, so one bad point never hides
 the rest. The script still exits non-zero when anything is flagged.
 
+MOLEQ-56 (data for VZ-04): each point also saves "energy_trace_ha" -- the
+optimizer's per-evaluation total energy (run_vqe()'s history, with the
+nuclear-repulsion constant added back so it's directly comparable to
+final_energy/exact_energy), with len(energy_trace_ha) == iterations. A
+top-level "circuit_cost" dict records UCCSD's circuit_cost() once per
+molecule (it doesn't depend on bond length, only on orbital/electron count).
+
 Usage (from the repo root):
     python -m quantum.scripts.run_scan                       # H2, LiH, H4, H6
     python -m quantum.scripts.run_scan --molecules LiH       # one molecule
@@ -35,7 +42,7 @@ import sys
 import numpy as np
 
 from quantum.qubit_mapping import build_uccsd_ansatz
-from quantum.scan_config import SCAN_RESULTS_PATH, TOL, build_point, scan_order
+from quantum.scan_config import SCAN_RESULTS_PATH, TOL, build_point, circuit_cost, scan_order
 from quantum.vqe import run_vqe
 
 ANSATZ_NAME = "uccsd"
@@ -57,10 +64,11 @@ def _save(results):
 
 def run_scan(molecules, resume):
     results = {"tolerance_ha": TOL, "optimizer": "L-BFGS-B", "ansatz": ANSATZ_NAME,
-               "gradient": "analytic (reverse-mode)", "points": []}
+               "gradient": "analytic (reverse-mode)", "points": [], "circuit_cost": {}}
     if SCAN_RESULTS_PATH.exists():
         with open(SCAN_RESULTS_PATH) as f:
             results = json.load(f)
+        results.setdefault("circuit_cost", {})
     done = {_key(r) for r in results["points"]} if resume else set()
 
     for molecule in molecules:
@@ -71,6 +79,7 @@ def run_scan(molecules, resume):
             point = build_point(molecule, length)
             ansatz = build_uccsd_ansatz(point["n_orbitals"], point["n_electrons"])
             x0 = np.zeros(ansatz.num_parameters)
+            results["circuit_cost"][molecule] = circuit_cost(ansatz)  # bond-length-independent
 
             e_elec, history = run_vqe(point["qubit_op"], ansatz, optimizer="L-BFGS-B",
                                        maxiter=MAXITER, use_analytic_gradient=True, x0=x0)
@@ -86,8 +95,9 @@ def run_scan(molecules, resume):
                 "error_ha": error,
                 "iterations": len(history),
                 "converged": bool(error < TOL),
+                "energy_trace_ha": [float(e + point["e_nuc"]) for e in history],
             }
-            
+
             if molecule in ("H4", "H6"):
                 record["geometry_kind"] = point["geometry_kind"]
                 record["ansatz"] = ANSATZ_NAME
