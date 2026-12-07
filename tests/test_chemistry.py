@@ -6,7 +6,8 @@ used to live in chem/validate_hamiltonian.py and chemistry.py's __main__ block.
 
 Reference energies are STO-3G values in Hartree at the default bond lengths
 (H2 0.735 A, LiH 1.6 A), computed with PySCF 2.15. The H2 FCI value agrees with
-the -1.1373 Ha check in quantum/scripts/check_h2_hamiltonian.py.
+the -1.1373 Ha check in tests/test_ansatz_builders.py (formerly
+quantum/scripts/check_h2_hamiltonian.py).
 """
 
 import math
