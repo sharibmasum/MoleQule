@@ -2,10 +2,13 @@
 
 import json
 
+import pytest
+
 from viz.data import (
     ANSATZ_SCAN_PATH,
     CLASSICAL_SCAN_PATH,
     COMPARISON_REPORT_PATH,
+    REPO_ROOT,
     VQE_BOND_SCAN_PATH,
     circuit_cost,
     list_ansatzes,
@@ -142,11 +145,12 @@ def test_new_molecule_rows_in_json_become_selectable_without_code_changes(tmp_pa
 
 
 def test_missing_scan_files_load_as_empty(tmp_path):
-    paths = [tmp_path / f"{name}.json" for name in ("classical", "vqe", "ansatz", "report")]
+    paths = [tmp_path / f"{name}.json" for name in ("classical", "vqe", "ansatz", "report", "adapt")]
     data = load_scan_data(*paths)
 
     assert list_molecules(data) == []
     assert data.comparison_report == {}
+    assert data.adapt_vqe_scan == {}
     assert all(path is None for path in data.sources.values())
 
 
@@ -166,4 +170,14 @@ def test_app_runs_on_every_molecule_and_view():
             
 def test_circuit_cost_returns_none_when_absent():
     data = load_scan_data()
-    assert circuit_cost(data, "H2", "uccsd") is None
+    assert circuit_cost(data, "H2", "efficient_su2_not_a_real_name") is None
+    assert circuit_cost(data, "N2", "uccsd") is None  # no saved UCCSD scan for N2 yet
+
+
+def test_circuit_cost_falls_back_to_the_bond_scans_own_uccsd_entry():
+    # MOLEQ-56: run_scan.py now saves a top-level circuit_cost per molecule.
+    data = load_scan_data()
+    cost = circuit_cost(data, "H2", "uccsd")
+    assert cost is not None
+    assert cost["n_qubits"] == 4
+    assert cost == data.vqe_bond_scan["circuit_cost"]["H2"]
