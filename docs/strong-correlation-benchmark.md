@@ -15,7 +15,7 @@ The H₄ and H₆ classical and VQE scans use **STO-3G** (`charge=0`, `spin=0`) 
 
 | N₂ (stretch, `KO-02`) | `diatomic` | 20 | N–N along z; `bond_length` is the bond length | 0.9, 1.0, 1.098, 1.3, 1.6, 2.0, 2.5, 3.0 | 1.098 |
 
-N₂'s grid runs from the experimental equilibrium (1.098 Å) out to a clearly stretched 3.0 Å, where single-reference CCSD(T) is expected to degrade (FR-31). It is a **proposed** grid, to be confirmed by the team before scans run (PRD §2); N₂ has no scan results yet (Gate P2-4 is stretch). `N_det` for N₂/STO-3G is C(10,7)² = 14,400, still trivial for exact FCI.
+N₂'s grid runs from the experimental equilibrium (1.098 Å) out to a clearly stretched 3.0 Å, where single-reference CCSD(T) is expected to degrade (FR-31). `N_det` for N₂/STO-3G is C(10,7)² = 14,400, still trivial for exact FCI. N₂'s classical scan is complete (below); its VQE scan is not -- see "N₂: classical-only" below.
 
 The grids are defined in `chem.chemistry.SCAN_LENGTHS` and reused by `chem/run_classical_scan.py` and `quantum/scan_config.py`. Existing H₂/LiH grids and saved baseline rows remain unchanged (`NFR-01`).
 
@@ -116,3 +116,24 @@ Both molecules trigger, so `AA-02` builds ADAPT-VQE for both and re-runs only th
 ### ADAPT-VQE re-run of the flagged points (`AA-02`, 2026-11-28)
 
 Details, settings and gotchas: `docs/adapt-vqe.md`. H₆: ADAPT-VQE reaches 1.394 / 0.884 / 0.247 mHa at 2.0 / 1.8 / 1.5 Å (UCCSD 12.321 / 9.759 / 4.739), but only at the 120-operator cap. H₄: no change at any of the 5 flagged points (HF-start symmetry trap), so H₄ stays flagged under both ansätze.
+
+## N₂: classical-only (`SN-03`/`KO-02`, stretch, Gate P2-4)
+
+**Classical scan: complete.** `python -m chem.run_classical_scan` (all 8 grid points, same `_run_hf`-shared pattern as H₄/H₆) gives a textbook catastrophic CCSD(T) breakdown approaching dissociation -- exactly what PRD §16's literature predicts and what this benchmark exists to show:
+
+| Bond length (Å) | `|CCSD(T) − FCI|` (mHa) | Note |
+|---:|---:|---|
+| 0.9 | 0.658 | |
+| 1.0 | 1.217 | |
+| 1.098 (equilibrium) | 2.176 | |
+| 1.3 | 6.057 | |
+| 1.6 | −74.738 | **undershoots FCI** (non-variational CCSD(T) has no floor); `energy_ordering_ok: false` |
+| 2.0 | 203.994 | |
+| 2.5 | not converged | CCSD fails to converge; `ccsd_t_energy_ha: null`, flagged, not dropped |
+| 3.0 | not converged | same |
+
+**VQE scan: measured-infeasible, not merely unrun.** N₂'s 20 qubits give UCCSD 609 parameters over a 2,951-term Pauli Hamiltonian. Measured on this benchmark's machine: a single noiseless `StatevectorEstimator` energy evaluation at the HF start took **~120 s** -- one evaluation, not one optimizer iteration. ADAPT-VQE (`AA-02`'s fallback) does not help: its operator pool for N₂ is the same 609-operator single/double-excitation space, and a single pool-gradient evaluation (needed before choosing *each* operator to add) measured **~16 s**; growing to even 2 operators took 103 s. H₆ (12 qubits, 117-operator pool) already needed the full 120-operator cap and 19–23 minutes *per point* to reach chemical accuracy under ADAPT-VQE -- N₂'s pool is 5× larger over a state space 2²⁰/2¹² ≈ 256× bigger, so a full 8-point scan under either ansatz is days of compute, not an afternoon.
+
+This is exactly the risk the PRD already names and pre-approves a response to (§2 Stretch, §10 Risks): *"N₂ (20 qubits) pushes past what the current VQE pipeline can optimize in reasonable wall-clock time... N₂ is additive, not load-bearing for Phase 2's core claim."* Per that guidance, N₂'s VQE scan is not attempted here. Two pivots remain open as a **team decision**, not made unilaterally in this change: an active-space/frozen-core N₂ (fewer than 20 qubits -- changes the PRD's locked molecule definition) or accepting N₂ as classical-only permanently. Gate P2-4 (stretch) does not pass; Gate P2-1/P2-2/P2-3, which do not depend on N₂, are unaffected.
+
+**In the comparison report:** `generate_comparison_report.py` carries N₂ through `quantum/data/comparison_report.json` with the same fields as every VQE-benchmarked molecule -- `vqe_*`/`adapt_vqe_*` are `null`, and `gap_observed: null` (not `false`: a real "no gap" calibration result, like H₂/LiH, means VQE was *compared and found accurate*; N₂ was never compared at all, and collapsing that distinction to `false` would misstate what was measured). The honest-framing `note` states the measured numbers above, not a vague "not run yet."
