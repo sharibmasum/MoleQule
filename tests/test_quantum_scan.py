@@ -57,3 +57,37 @@ def test_saved_results_contain_every_strong_correlation_point(molecule):
         assert isinstance(row["converged"], bool)
         assert isinstance(row["final_energy"], float)
         assert isinstance(row["iterations"], int)
+
+
+# --- MOLEQ-56: saved optimizer trace + circuit cost (data for VZ-04) -------------
+
+
+def _load_scan_results():
+    with open(SCAN_RESULTS_PATH) as f:
+        return json.load(f)
+
+
+def test_every_scan_point_has_an_energy_trace_matching_its_iteration_count():
+    results = _load_scan_results()
+    for row in results["points"]:
+        trace = row["energy_trace_ha"]
+        assert isinstance(trace, list) and trace
+        assert all(isinstance(e, float) for e in trace)
+        assert len(trace) == row["iterations"]
+        # The optimizer's best (lowest) energy is the one it was told to return.
+        assert min(trace) == pytest.approx(row["final_energy"], abs=1e-9)
+
+
+@pytest.mark.parametrize("molecule", ["H2", "LiH", "H4", "H6"])
+def test_saved_circuit_cost_matches_a_freshly_built_uccsd_ansatz(molecule):
+    from quantum.qubit_mapping import build_uccsd_ansatz
+    from quantum.scan_config import circuit_cost
+
+    results = _load_scan_results()
+    saved = results["circuit_cost"][molecule]
+
+    some_length = BOND_LENGTHS[molecule][0]
+    point = build_point(molecule, some_length)
+    fresh = circuit_cost(build_uccsd_ansatz(point["n_orbitals"], point["n_electrons"]))
+
+    assert saved == fresh  # circuit_cost doesn't depend on bond length, only on orbitals/electrons

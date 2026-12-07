@@ -85,7 +85,7 @@ def run_adapt_scan(molecules, resume):
             "stop_reason": r["stop_reason"],
             "uccsd_error_ha": uccsd["error_ha"],
             "converged": bool(error < TOL),
-            "energy_history_ha": [h + point["e_nuc"] for h in r["history"]],
+            "energy_trace_ha": [h + point["e_nuc"] for h in r["history"]],  # MOLEQ-56: same field name as run_scan.py, for VZ-04
             "seconds": round(time.time() - t0, 1),
         }
         results["points"] = [p for p in results["points"] if _key(p) != _key(record)]
