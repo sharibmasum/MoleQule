@@ -8,6 +8,8 @@ Both ansatz builders are size-agnostic (CLAUDE.md), so every check here
 is parametrized across H2/LiH/H4/H6, not hardcoded to one molecule.
 """
 
+import json
+
 import numpy as np
 import pytest
 from qiskit.quantum_info import Statevector
@@ -23,6 +25,7 @@ from quantum.qubit_mapping import (
     load_hamiltonian,
     map_to_qubits,
 )
+from quantum.scan_config import SCAN_RESULTS_PATH
 
 TOL = 1e-8  # Ha; these are exact-state checks, not optimizer results
 MOLECULES = ["H2", "LiH", "H4", "H6"]
@@ -59,6 +62,18 @@ def test_hf_occupied_qubits_matches_qiskit_natures_own_hartree_fock(molecule_poi
     assert occupied == ref_occupied
 
 
+@pytest.mark.parametrize(("n_orbitals", "n_electrons", "expected"), [
+    (2, 2, [0, 2]),              # H2
+    (6, 4, [0, 1, 6, 7]),        # LiH
+    (4, 4, [0, 1, 4, 5]),        # H4
+    (6, 6, [0, 1, 2, 6, 7, 8]),  # H6
+])
+def test_hf_occupied_qubits_block_spin_ordering(n_orbitals, n_electrons, expected):
+    # Explicit values pinned as a readable regression guard, alongside the
+    # qiskit-nature cross-check above.
+    assert hf_occupied_qubits(n_orbitals, n_electrons) == expected
+
+
 def test_hf_occupied_qubits_rejects_open_shell_electron_counts():
     with pytest.raises(ValueError, match="closed-shell"):
         hf_occupied_qubits(4, 3)
@@ -90,3 +105,25 @@ def test_saved_h2_hamiltonian_lowest_eigenvalue_matches_sto3g_ground_state():
     h = load_hamiltonian(DEFAULT_H2_PATH)
     lowest = np.linalg.eigvalsh(h.to_matrix()).min()
     assert lowest == pytest.approx(-1.1373, abs=1e-3)
+
+
+def test_uccsd_is_pretranspiled_to_basis_gates(molecule_point):
+    # Un-transpiled UCCSD makes StatevectorEstimator ~100x slower (qubit_mapping.py).
+    ansatz = build_uccsd_ansatz(molecule_point["n_orbitals"], molecule_point["n_electrons"])
+    assert set(ansatz.count_ops()) <= {"rx", "ry", "rz", "cx", "x"}
+
+
+def test_uccsd_builder_size_matches_every_saved_scan_molecule():
+    # Size-agnostic builder (CLAUDE.md): qubits/parameters match what the
+    # committed scan recorded for every molecule -- a regression guard on NFR-01.
+    with open(SCAN_RESULTS_PATH) as f:
+        saved_scan = json.load(f)
+
+    seen = {}
+    for row in saved_scan["points"]:
+        seen.setdefault(row["molecule"], (row["n_qubits"], row["n_parameters"]))
+    assert seen, "no saved scan rows"
+    for molecule, (n_qubits, n_parameters) in seen.items():
+        mol = build_molecule(molecule)
+        ansatz = build_uccsd_ansatz(mol.nao, mol.nelectron)
+        assert (ansatz.num_qubits, ansatz.num_parameters) == (n_qubits, n_parameters), molecule
