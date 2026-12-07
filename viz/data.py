@@ -18,6 +18,7 @@ CLASSICAL_SCAN_PATH = REPO_ROOT / "chem" / "data" / "classical_scan_results.json
 VQE_BOND_SCAN_PATH = REPO_ROOT / "quantum" / "data" / "vqe_bond_scan_results.json"
 ANSATZ_SCAN_PATH = REPO_ROOT / "quantum" / "data" / "vqe_ansatz_scan_results.json"
 COMPARISON_REPORT_PATH = REPO_ROOT / "quantum" / "data" / "comparison_report.json"
+ADAPT_VQE_SCAN_PATH = REPO_ROOT / "quantum" / "data" / "adapt_vqe_scan_results.json"
 
 DECIMALS = 6  # bond lengths are matched across files after rounding to this
 
@@ -29,6 +30,7 @@ class ScanData:
     vqe_bond_scan: dict = field(default_factory=dict)
     ansatz_scan: dict = field(default_factory=dict)
     comparison_report: dict = field(default_factory=dict)
+    adapt_vqe_scan: dict = field(default_factory=dict)
     sources: dict = field(default_factory=dict)     # {name: path or None if missing}
 
 
@@ -43,21 +45,25 @@ def _read_json(path):
 def load_scan_data(classical_path=CLASSICAL_SCAN_PATH,
                    vqe_bond_scan_path=VQE_BOND_SCAN_PATH,
                    ansatz_scan_path=ANSATZ_SCAN_PATH,
-                   comparison_report_path=COMPARISON_REPORT_PATH):
+                   comparison_report_path=COMPARISON_REPORT_PATH,
+                   adapt_vqe_scan_path=ADAPT_VQE_SCAN_PATH):
     """Load all scan outputs. Missing files load as empty instead of crashing."""
     raw = {
         "classical": _read_json(classical_path),
         "vqe_bond_scan": _read_json(vqe_bond_scan_path),
         "ansatz_scan": _read_json(ansatz_scan_path),
         "comparison_report": _read_json(comparison_report_path),
+        "adapt_vqe_scan": _read_json(adapt_vqe_scan_path),
     }
     paths = {"classical": classical_path, "vqe_bond_scan": vqe_bond_scan_path,
-             "ansatz_scan": ansatz_scan_path, "comparison_report": comparison_report_path}
+             "ansatz_scan": ansatz_scan_path, "comparison_report": comparison_report_path,
+             "adapt_vqe_scan": adapt_vqe_scan_path}
     return ScanData(
         classical=raw["classical"] or {},
         vqe_bond_scan=raw["vqe_bond_scan"] or {},
         ansatz_scan=raw["ansatz_scan"] or {},
         comparison_report=raw["comparison_report"] or {},
+        adapt_vqe_scan=raw["adapt_vqe_scan"] or {},
         sources={k: (Path(p) if raw[k] is not None else None) for k, p in paths.items()},
     )
 
@@ -152,6 +158,44 @@ def scan_points(data, molecule, ansatz=None):
 
 
 def circuit_cost(data, molecule, ansatz):
-    """Saved circuit_cost() figures for (molecule, ansatz), or None if not recorded."""
+    """Saved circuit_cost() figures for (molecule, ansatz), or None if not recorded.
+
+    Checked against the ansatz-scan file first (efficient_su2 variants), then
+    the main bond scan's own top-level circuit_cost (MOLEQ-56: UCCSD, one entry
+    per molecule -- it doesn't depend on bond length).
+    """
     mol = data.ansatz_scan.get("molecules", {}).get(molecule, {})
-    return mol.get("circuit_cost", {}).get(ansatz)
+    cost = mol.get("circuit_cost", {}).get(ansatz)
+    if cost is not None:
+        return cost
+    if ansatz == data.vqe_bond_scan.get("ansatz"):
+        return data.vqe_bond_scan.get("circuit_cost", {}).get(molecule)
+    return None
+
+
+def convergence_points(data, molecule):
+    """Bond lengths with a saved optimizer run (UCCSD and/or ADAPT-VQE) for `molecule`."""
+    lengths = {
+        _key(row["bond_length_angstrom"])
+        for source in (data.vqe_bond_scan, data.adapt_vqe_scan)
+        for row in source.get("points", [])
+        if row.get("molecule") == molecule
+    }
+    return sorted(lengths)
+
+
+def convergence_runs(data, molecule, bond_length):
+    """Every saved optimizer run at exactly (molecule, bond_length): UCCSD from the
+    main bond scan and, if it was re-run there, ADAPT-VQE -- for VZ-04's
+    side-by-side convergence/circuit-cost view (PRD FR-42). Rows are returned
+    unchanged (an H2/LiH row's "ansatz" is implicit in vqe_bond_scan's own
+    top-level "ansatz" field, same as list_ansatzes()/scan_points() resolve it;
+    H4/H6 and every ADAPT-VQE row carry "ansatz" directly).
+    """
+    target = _key(bond_length)
+    runs = []
+    for source in (data.vqe_bond_scan, data.adapt_vqe_scan):
+        for row in source.get("points", []):
+            if row.get("molecule") == molecule and _key(row["bond_length_angstrom"]) == target:
+                runs.append(row)
+    return runs
