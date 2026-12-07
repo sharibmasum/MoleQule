@@ -1,0 +1,48 @@
+# Gate H4 (PRD §11, FR-38): run the full pytest suite on every pull request.
+# To make a red run block merging, the repo owner must add the "pytest" check
+# as a required status check on `main` (see docs/ci.md).
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MPLBACKEND: Agg          # no display on the runner
+      OMP_NUM_THREADS: "2"     # keep PySCF from oversubscribing the 2-4 vCPU runner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          # numpy 2.4 / scipy 1.17 in requirements.txt need Python >= 3.11
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Check imports
+        run: python -c "import pyscf, qiskit; print('ok')"
+
+      # Same command as SETUP.md §6: pytest from the repo root (pytest.ini sets
+      # testpaths and pythonpath).
+      - name: Run pytest
+        run: pytest

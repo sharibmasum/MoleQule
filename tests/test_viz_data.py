@@ -167,7 +167,8 @@ def test_app_runs_on_every_molecule_and_view():
         for view in VIEWS:
             at.sidebar.radio[0].set_value(view).run()
             assert not at.exception, (molecule, view)
-            
+
+
 def test_circuit_cost_returns_none_when_absent():
     data = load_scan_data()
     assert circuit_cost(data, "H2", "efficient_su2_not_a_real_name") is None

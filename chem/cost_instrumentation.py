@@ -10,8 +10,11 @@ Design choices (aimed at "rough but reproducible", not precise):
   * Only the method itself is timed. Molecule build, imports and any
     prerequisite step (e.g. the HF that CCSD needs) happen before the clock
     starts.
-  * Peak memory = process max RSS via resource.getrusage (Linux/macOS).
-    It catches PySCF's C-level allocations, which tracemalloc would miss.
+  * Peak memory = process max RSS via resource.getrusage (macOS), or
+    /proc/self/status VmHWM (Linux). It catches PySCF's C-level allocations,
+    which tracemalloc would miss. Linux needs VmHWM because a spawned child
+    inherits the parent's ru_maxrss, so a parent bigger than the measured
+    allocation hides it (reads 0 MB).
     On Windows (no `resource` module) it falls back to tracemalloc and says
     so in the output.
   * BLAS/OpenMP threads are pinned to 1 by default so laptops with
@@ -104,9 +107,25 @@ except ImportError:  # Windows
     resource = None
     MEMORY_METHOD = "tracemalloc"
 
+_PROC_STATUS = "/proc/self/status"
+if MEMORY_METHOD != "tracemalloc" and sys.platform.startswith("linux") and os.path.exists(_PROC_STATUS):
+    # On Linux, ru_maxrss survives fork+exec: a spawned child starts with its
+    # parent's high-water mark (e.g. a pytest run that already loaded PySCF and
+    # Qiskit), so a smaller allocation in the child never registers. VmHWM is
+    # per address space and starts fresh in the child.
+    MEMORY_METHOD = "proc_vmhwm"
+
 
 def _maxrss_mb() -> float:
-    """Process high-water-mark RSS in MiB. ru_maxrss is bytes on macOS, KiB on Linux."""
+    """Process high-water-mark RSS in MiB.
+
+    Linux: VmHWM from /proc/self/status (kB). macOS: ru_maxrss (bytes).
+    """
+    if MEMORY_METHOD == "proc_vmhwm":
+        with open(_PROC_STATUS, encoding="ascii") as fh:
+            for line in fh:
+                if line.startswith("VmHWM:"):
+                    return int(line.split()[1]) / 1024
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return rss / (1024 * 1024) if sys.platform == "darwin" else rss / 1024
 
