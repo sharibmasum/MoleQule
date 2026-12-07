@@ -3,6 +3,9 @@
 Run from the repo root:
     streamlit run viz/app.py --browser.gatherUsageStats false
 
+CTS demo (VZ-06): PySCF/Qiskit and outbound network blocked, saved data only:
+    MOLEQULE_OFFLINE=1 streamlit run viz/app.py --browser.gatherUsageStats false
+
 Molecule and ansatz lists come from the scan JSON (viz/data.py), never a
 hardcoded list. Views live in viz/views/ and are registered in VIEWS.
 """
@@ -11,6 +14,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `import viz`
+
+from viz.offline_guard import block_live_compute, offline_requested
+
+OFFLINE = offline_requested()
+if OFFLINE:
+    block_live_compute()  # before anything could import PySCF/Qiskit (VZ-06)
 
 import streamlit as st
 
@@ -54,5 +63,7 @@ with st.sidebar:
     st.divider()
     st.caption("Data: " + ", ".join(
         f"{name} {'✓' if path else 'missing'}" for name, path in data.sources.items()))
+    if OFFLINE:
+        st.caption("Offline mode: saved data only (PySCF, Qiskit and network blocked).")
 
 VIEWS[view](data, molecule, ansatz)

@@ -4,6 +4,11 @@ Left: the molecule's 3D geometry at the selected scan point, built by
 chem.chemistry.build_molecule (PySCF geometry only, no SCF). Right: the ansatz
 circuit actually run for that molecule, built by the project's own builders
 (quantum.qubit_mapping / quantum.scan_config), not a redrawn approximation.
+
+Offline (VZ-06): geometry and circuit are read first from viz/assets/
+(saved by `python -m viz.offline_assets` using these same helpers), so the
+CTS demo runs with PySCF/Qiskit unavailable. Live building is only the
+fallback when nothing was saved for the selected point.
 """
 
 import io
@@ -13,6 +18,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
+from viz import offline_assets
 from viz.data import scan_points
 
 MAX_DRAWN_INSTRUCTIONS = 60  # bigger circuits (LiH UCCSD ~2,900 gates) show this many, labelled
@@ -130,11 +136,19 @@ def render(data, molecule, ansatz):
     selected = st.select_slider("Scan point: bond length (Å)", options=grid,
                                 value=grid[len(grid) // 2], key=f"geom_{molecule}")
 
-    try:
-        symbols, coords, n_orbitals, n_electrons = geometry(molecule, selected)
-    except (ValueError, KeyError) as exc:
-        st.warning(f"No geometry builder for {molecule} in chem/chemistry.py yet ({exc}).")
+    saved = offline_assets.saved_geometry(molecule, selected)
+    if saved is not None and "error" in saved:
+        st.warning(f"No geometry builder for {molecule} in chem/chemistry.py yet ({saved['error']}).")
         return
+    if saved is not None:
+        symbols, coords = saved["symbols"], np.asarray(saved["coords"], dtype=float)
+        n_orbitals, n_electrons = saved["n_orbitals"], saved["n_electrons"]
+    else:
+        try:
+            symbols, coords, n_orbitals, n_electrons = geometry(molecule, selected)
+        except (ValueError, KeyError) as exc:
+            st.warning(f"No geometry builder for {molecule} in chem/chemistry.py yet ({exc}).")
+            return
 
     left, right = st.columns([2, 3])
     with left:
@@ -148,8 +162,13 @@ def render(data, molecule, ansatz):
             st.info("No VQE results for this molecule yet, so there's no ansatz circuit to show.")
             return
         st.markdown(f"**{ansatz} circuit** ({2 * n_orbitals} qubits)")
-        with st.spinner("Building circuit…"):
-            png, cost, total = _circuit_png(ansatz, n_orbitals, n_electrons)
+        found, entry = offline_assets.saved_circuit(molecule, ansatz)
+        if found:
+            png, cost, total = ((entry["png"], entry["cost"], entry["total_instructions"])
+                                if entry else (None, None, None))
+        else:
+            with st.spinner("Building circuit…"):
+                png, cost, total = _circuit_png(ansatz, n_orbitals, n_electrons)
         if png is None:
             st.info(f"No circuit builder registered for '{ansatz}' in viz/views/molecule_circuit.py.")
             return

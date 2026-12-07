@@ -13,8 +13,16 @@ pip install -r requirements.txt          # adds streamlit + plotly
 streamlit run viz/app.py --browser.gatherUsageStats false
 ```
 
-Opens on http://localhost:8501. Runs fully offline: it only reads JSON already
-in the repo, never calls PySCF or Qiskit (PRD NFR-08).
+Opens on http://localhost:8501. It only reads JSON already in the repo. The
+one exception is the 3D molecule & circuit view (VZ-05), which builds geometry
+and circuits live if `viz/assets/molecule_circuit.json` has no entry for the
+selected point. For the CTS demo use offline mode, which blocks PySCF, Qiskit
+and the network outright (PRD NFR-08); see "Offline bundle & static figures"
+below:
+
+```bash
+MOLEQULE_OFFLINE=1 streamlit run viz/app.py --browser.gatherUsageStats false
+```
 
 ## What it reads (PRD §9.3: no recomputation, no new schema)
 
@@ -25,6 +33,7 @@ in the repo, never calls PySCF or Qiskit (PRD NFR-08).
 | `quantum/data/vqe_ansatz_scan_results.json` | `quantum/scripts/run_ansatz_scan.py` | `efficient_su2` runs (3 seeds each) + `circuit_cost` |
 | `quantum/data/comparison_report.json` | `quantum/scripts/generate_comparison_report.py` | Comparison rows and summaries, including the required honest-framing `note` |
 | `quantum/data/adapt_vqe_scan_results.json` | `quantum/scripts/run_adapt_scan.py` | ADAPT-VQE re-runs of the UCCSD-flagged H₄/H₆ points, for VZ-04's side-by-side view |
+| `viz/assets/molecule_circuit.json` | `python -m viz.offline_assets` | VZ-05's geometries, circuit drawings and `circuit_cost()` figures, saved with the view's own helpers so the demo runs without PySCF/Qiskit (VZ-06) |
 
 Missing files load as empty instead of crashing. All inputs are read as saved;
 the dashboard does not recompute energies or introduce a parallel schema.
@@ -121,17 +130,68 @@ parameters, gates/CX, depth).
 - Drawing is cached per (ansatz, orbitals, electrons), so it's slow only the
   first time (~1 s; a few seconds for LiH).
 
+## Offline bundle & static figures (VZ-06, `viz/offline_assets.py`, `viz/offline_guard.py`, `viz/export_figures.py`)
+
+The "bundle" is the repo's `viz/`, the committed scan JSON and
+`viz/assets/molecule_circuit.json`. With those, the dashboard needs no PySCF,
+no Qiskit and no network.
+
+- **`viz/offline_assets.py`**: `python -m viz.offline_assets` saves every
+  geometry and circuit the 3D view can show, using that view's own
+  `geometry()` / `_draw_circuit()`, so nothing is redrawn or approximated.
+  `molecule_circuit.render` reads these first and only builds live when an
+  entry is missing. Re-run it whenever a molecule, bond length or ansatz is
+  added to the scan JSON; `tests/test_viz_offline.py` fails until you do.
+- **`viz/offline_guard.py`**: `MOLEQULE_OFFLINE=1` makes `viz/app.py` block
+  imports of `pyscf`/`qiskit*` and outbound connections before anything loads,
+  and the sidebar says "Offline mode". A view that still tries to compute fails
+  loudly instead of recomputing on stage.
+- **`viz/export_figures.py`**: `python -m viz.export_figures` writes one PNG
+  per chart, per view, per molecule to `docs/figures/cts/`, with
+  `manifest.json` listing each file and its notes. `--html` also writes
+  interactive offline HTML copies. They're ~4.5 MB each, so write them outside
+  the repo (`--out`) and don't commit them.
+  It runs each view with the dashboard's default ansatz and scan point and
+  captures the view's own Plotly figure, so slides match the dashboard. PNGs
+  are drawn with matplotlib, so no extra image-export package is needed.
+  Every image carries its page's honest-framing text drawn on it: `FRAMING_NOTE`
+  on all of them, plus the comparison-report `note` on accuracy-gap figures
+  (NFR-07).
+
+**Tests:** `tests/test_viz_offline.py` covers four things. Assets cover every
+point. Saved circuit costs equal the scans' own `circuit_cost()`. Saved
+geometry equals a live build. And, in a subprocess with PySCF, Qiskit and the
+network blocked, it opens every view × molecule × ansatz and every 3D-view scan
+point. `tests/test_viz_export.py` checks every exported figure has its notes
+drawn on it.
+
+**Gotchas**
+- The exporter draws Plotly's scatter, scatter3d and bar traces. A new view
+  using another trace type still exports its HTML, but its PNG will be missing
+  that trace. Extend `plotly_to_matplotlib` when that happens.
+- Exported figures show each view's default selection (first ansatz, the
+  view's default scan point). For a different point, screenshot the dashboard.
+  The framing banner is on every page.
+
 ## CTS offline rehearsal checklist
 
-- Install the pinned dependencies before rehearsal; no network access is needed
-  after installation.
-- Launch using the command above with the committed, precomputed JSON files.
-- Confirm each listed molecule and ansatz has the expected saved rows, and
-  flagged runs remain visible.
-- Confirm the framing banner and each comparison view's own note, error vs. FCI,
-  and tolerance are visible without hover.
-- Do not run PySCF/Qiskit scans during the presentation.
+Before the event (with network):
+1. `pip install -r requirements.txt`, then `pytest`: everything passes,
+   including `test_viz_offline.py`.
+2. If any scan JSON changed: `python -m viz.offline_assets`, then
+   `python -m viz.export_figures`, and commit both outputs.
+3. Put the PNGs from `docs/figures/cts/` into the slide deck. Keep the note
+   text at the bottom of each image; don't crop it.
 
+On the demo machine:
+4. Turn Wi-Fi off. Launch
+   `MOLEQULE_OFFLINE=1 streamlit run viz/app.py --browser.gatherUsageStats false`
+   and confirm the sidebar says "Offline mode".
+5. Click through every molecule and view, including the 3D view's slider. No
+   red error boxes; flagged (`converged: false`) points are still visible.
+6. Confirm the framing banner, each comparison note, the error vs. FCI and the
+   tolerance are all visible without hovering.
+7. Don't run PySCF/Qiskit scans during the presentation.
 ## Accuracy gap (VZ-03, viz/views/accuracy_gap.py)
 
 The headline view reads `comparison_report.json` through `viz/data.py` and

@@ -1,0 +1,250 @@
+[
+  {
+    "file": "h2__potential_energy_curves.png",
+    "molecule": "H2",
+    "ansatz": "uccsd",
+    "view": "Potential-energy curves",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h2__accuracy_gap.png",
+    "molecule": "H2",
+    "ansatz": "uccsd",
+    "view": "Accuracy gap",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3).",
+      "Comparison report note (H2): FCI is solved directly in a 4-determinant space (cheap at this size, measured median FCI time 0.000398375 s); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3).",
+      "Comparison report note (H2): FCI is solved directly in a 4-determinant space (cheap at this size, measured median FCI time 0.000398375 s); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h2__convergence_circuit_cost.png",
+    "molecule": "H2",
+    "ansatz": "uccsd",
+    "view": "Convergence & circuit cost",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h2__3d_molecule_circuit__1.png",
+    "molecule": "H2",
+    "ansatz": "uccsd",
+    "view": "3D molecule & circuit",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h2__3d_molecule_circuit__2.png",
+    "molecule": "H2",
+    "ansatz": "uccsd",
+    "view": "3D molecule & circuit",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "lih__potential_energy_curves.png",
+    "molecule": "LiH",
+    "ansatz": "uccsd",
+    "view": "Potential-energy curves",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "lih__accuracy_gap.png",
+    "molecule": "LiH",
+    "ansatz": "uccsd",
+    "view": "Accuracy gap",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3).",
+      "Comparison report note (LiH): FCI is solved directly in a 225-determinant space (cheap at this size, measured median FCI time 0.013014 s); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3).",
+      "Comparison report note (LiH): FCI is solved directly in a 225-determinant space (cheap at this size, measured median FCI time 0.013014 s); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "lih__convergence_circuit_cost.png",
+    "molecule": "LiH",
+    "ansatz": "uccsd",
+    "view": "Convergence & circuit cost",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "lih__3d_molecule_circuit__1.png",
+    "molecule": "LiH",
+    "ansatz": "uccsd",
+    "view": "3D molecule & circuit",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "lih__3d_molecule_circuit__2.png",
+    "molecule": "LiH",
+    "ansatz": "uccsd",
+    "view": "3D molecule & circuit",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h4__potential_energy_curves.png",
+    "molecule": "H4",
+    "ansatz": "uccsd",
+    "view": "Potential-energy curves",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h4__accuracy_gap.png",
+    "molecule": "H4",
+    "ansatz": "uccsd",
+    "view": "Accuracy gap",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3).",
+      "Comparison report note (H4): FCI is solved directly in a 36-determinant space (cheap at this size); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3).",
+      "Comparison report note (H4): FCI is solved directly in a 36-determinant space (cheap at this size); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h4__convergence_circuit_cost.png",
+    "molecule": "H4",
+    "ansatz": "uccsd",
+    "view": "Convergence & circuit cost",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h4__3d_molecule_circuit__1.png",
+    "molecule": "H4",
+    "ansatz": "uccsd",
+    "view": "3D molecule & circuit",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h4__3d_molecule_circuit__2.png",
+    "molecule": "H4",
+    "ansatz": "uccsd",
+    "view": "3D molecule & circuit",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h6__potential_energy_curves.png",
+    "molecule": "H6",
+    "ansatz": "uccsd",
+    "view": "Potential-energy curves",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h6__accuracy_gap.png",
+    "molecule": "H6",
+    "ansatz": "uccsd",
+    "view": "Accuracy gap",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3).",
+      "Comparison report note (H6): FCI is solved directly in a 400-determinant space (cheap at this size); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3).",
+      "Comparison report note (H6): FCI is solved directly in a 400-determinant space (cheap at this size); this demonstrates algorithm accuracy on a classical simulator, NOT quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h6__convergence_circuit_cost.png",
+    "molecule": "H6",
+    "ansatz": "uccsd",
+    "view": "Convergence & circuit cost",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h6__3d_molecule_circuit__1.png",
+    "molecule": "H6",
+    "ansatz": "uccsd",
+    "view": "3D molecule & circuit",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  },
+  {
+    "file": "h6__3d_molecule_circuit__2.png",
+    "molecule": "H6",
+    "ansatz": "uccsd",
+    "view": "3D molecule & circuit",
+    "notes": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ],
+    "drawn_text": [
+      "Noiseless classical simulation (Qiskit StatevectorEstimator), STO-3G basis. Every error is measured against exact FCI in the same basis, and FCI is cheap at these sizes. This shows algorithm accuracy, not quantum hardware advantage (PRD §3)."
+    ]
+  }
+]
