@@ -159,7 +159,15 @@ def export_convergence_figures(data):
 
     from viz.data import convergence_points, convergence_runs, list_molecules
     from viz.framing import FRAMING_NOTE
-    from viz.views.convergence_cost import ANSATZ_COLORS, ANSATZ_LABELS, build_convergence_data
+    from viz.views.convergence_cost import (
+        ANSATZ_COLORS, ANSATZ_LABELS, build_convergence_data, trace_step_label,
+    )
+
+    step_mismatch_note = (
+        FRAMING_NOTE + " X-axis is a per-ansatz trace step, not a shared unit "
+        "(UCCSD: energy evaluations; ADAPT-VQE: operators added) -- see legend "
+        "for each series' real count; do not compare x-positions across ansatzes."
+    )
 
     for molecule in list_molecules(data):
         points = convergence_points(data, molecule)
@@ -179,19 +187,20 @@ def export_convergence_figures(data):
         for run in convergence["runs"]:
             if not run["trace"]:
                 continue
-            label = ANSATZ_LABELS.get(run["ansatz"], run["ansatz"])
+            step_label, _ = trace_step_label(run)
+            label = ANSATZ_LABELS.get(run["ansatz"], run["ansatz"]) + f" ({step_label})"
             if not run["run"].get("converged"):
-                label += " (flagged)"
+                label += ", flagged"
             ax.plot(range(1, len(run["trace"]) + 1), run["trace"],
                    marker=".", label=label, color=ANSATZ_COLORS.get(run["ansatz"]))
         exact = convergence["runs"][0]["run"].get("exact_energy")
         if exact is not None:
             ax.axhline(exact, linestyle="--", color="gray", label="Exact FCI")
-        ax.set_xlabel("Energy evaluation (optimizer step)")
+        ax.set_xlabel("Trace step (meaning differs by ansatz -- see legend)")
         ax.set_ylabel("Total energy (Ha)")
         ax.set_title(f"{molecule} · convergence @ {length:g} Å")
         ax.legend()
-        _save_figure(fig, f"{molecule}_convergence.png", FRAMING_NOTE)
+        _save_figure(fig, f"{molecule}_convergence.png", step_mismatch_note)
 
 
 def export_molecule_circuit_figures():

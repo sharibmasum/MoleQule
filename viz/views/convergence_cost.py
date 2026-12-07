@@ -14,6 +14,27 @@ ANSATZ_LABELS = {"uccsd": "UCCSD", "adapt_vqe": "ADAPT-VQE"}
 ANSATZ_COLORS = {"uccsd": "#6f42c1", "adapt_vqe": "#2f9e44"}
 
 
+def trace_step_label(run):
+    """What one trace index actually means for this run, and its hover label.
+
+    UCCSD and ADAPT-VQE do NOT share a step unit (found in review of MOLEQ-55):
+    UCCSD's energy_trace_ha is one point per raw energy evaluation (run_vqe's
+    history, including line-search steps) -- len(trace) == the saved
+    "iterations" field exactly. ADAPT-VQE's is one point per operator added
+    to the ansatz instead: its real per-point evaluation count ("iterations"
+    there means something else -- total evaluations across every
+    re-optimization) is far higher and isn't saved per growth step, so it
+    can't be shown on this axis (e.g. H4: 10 operators shown vs. 85 total
+    evaluations). Mislabeling both as "energy evaluation" would imply
+    ADAPT-VQE converges in far fewer evaluations than UCCSD; it doesn't.
+    """
+    trace = run["trace"]
+    if run["ansatz"] == "adapt_vqe":
+        n_operators = run["run"].get("n_operators", max(len(trace) - 1, 0))
+        return f"{n_operators} operators added", "Operators added: %{x}"
+    return f"{len(trace)} energy evaluations", "Energy evaluation: %{x}"
+
+
 def build_convergence_data(data, molecule, bond_length):
     """Saved runs at (molecule, bond_length), paired with each one's circuit cost.
 
@@ -66,15 +87,17 @@ def render(data, molecule, ansatz):
         if not trace:
             continue
         exact = run["run"].get("exact_energy")
+        step_label, hover_x = trace_step_label(run)
+        name = run["label"] + f" ({step_label})" + ("" if run["run"].get("converged") else ", flagged")
         fig.add_trace(go.Scatter(
             x=list(range(1, len(trace) + 1)),
             y=trace,
             mode="lines+markers",
-            name=run["label"] + ("" if run["run"].get("converged") else " (flagged)"),
+            name=name,
             line={"color": run["color"], "width": 2,
                  "dash": "solid" if run["run"].get("converged") else "dot"},
             marker={"size": 5},
-            hovertemplate="Evaluation %{x}<br>Energy: %{y:.8f} Ha<extra></extra>",
+            hovertemplate=hover_x + "<br>Energy: %{y:.8f} Ha<extra></extra>",
         ))
         if exact is not None and run is runs[0]:
             fig.add_hline(
@@ -82,16 +105,21 @@ def render(data, molecule, ansatz):
                 annotation_text="Exact FCI", annotation_position="bottom right",
             )
     fig.update_layout(
-        xaxis_title="Energy evaluation (optimizer step)",
+        xaxis_title="Trace step (meaning differs by ansatz -- see legend/caption)",
         yaxis_title="Total energy (Ha)",
-        legend_title="Ansatz",
+        legend_title="Ansatz (trace length)",
         hovermode="x unified",
     )
     st.plotly_chart(fig, width="stretch")
 
     st.caption(
-        "Energy per optimizer evaluation (includes line-search steps, not just "
-        "accepted steps), compared against the exact FCI reference for this point."
+        "The x-axis is a per-ansatz trace step, not a shared unit: UCCSD's trace "
+        "is one point per energy evaluation (including line-search steps). "
+        "ADAPT-VQE's trace is one point per operator added to the ansatz instead "
+        "-- its real evaluation count per point is far higher and is saved only "
+        "as a per-point total, not per growth step, so it can't be plotted on "
+        "this axis. Each series states its own count in the legend above; do not "
+        "compare x-positions across ansatzes directly."
     )
 
     st.subheader("Circuit cost (same run, same point)")
