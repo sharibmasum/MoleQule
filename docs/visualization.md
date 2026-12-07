@@ -1,8 +1,8 @@
 # Visualization dashboard (`viz/`)
 
-PRD EP-5, FR-39–44. This doc covers the shell and data layer (VZ-01), plus the
-potential-energy curve view (VZ-02); later view tickets add their own sections
-when they land.
+PRD EP-5, FR-39–44. Covers the shell and data layer (VZ-01) and every view
+(VZ-02..05, one section each below) plus the offline CTS bundle (VZ-06) --
+every ticket in EP-5 is now built.
 
 ## Run it
 
@@ -89,12 +89,20 @@ It does not recompute energies or remove flagged results.
   Overview lists them in a warning; plots should mark them visibly.
 - Bond-length keys in `vqe_ansatz_scan_results.json` are strings ("0.735");
   `scan_points` converts them, so match on the returned float.
+- `viz/views/__init__.py`'s imports must alias each view's `render` to a name
+  *different* from its own module (`accuracy_gap_render`, not `accuracy_gap`).
+  `from viz.views.accuracy_gap import render as accuracy_gap` sets this
+  package's own `accuracy_gap` attribute to the render function, shadowing the
+  `viz.views.accuracy_gap` submodule -- `import viz.views.accuracy_gap`
+  anywhere afterward silently returns a function, not a module. Found via
+  `tests/test_offline_bundle.py` doing exactly that.
 
 ## Tests
 
 `tests/test_viz_data.py` checks discovery against every saved JSON, automatic
 selection of a molecule added to temporary scan files, retention of flagged
 runs, optional scan inputs, and rendering every molecule × view without errors.
+`tests/test_offline_bundle.py` covers the VZ-06 bundle (above).
 
 ## 3D molecule + ansatz circuit (VZ-05, `viz/views/molecule_circuit.py`)
 
@@ -121,16 +129,65 @@ parameters, gates/CX, depth).
 - Drawing is cached per (ansatz, orbitals, electrons), so it's slow only the
   first time (~1 s; a few seconds for LiH).
 
+## Offline CTS bundle & static figures (`VZ-06`, `viz/export_bundle.py`)
+
+FR-44 / NFR-08: a demo must never depend on live run time, a laptop's
+performance, or network access under pressure. Every view except 3D molecule
+& circuit (VZ-05) already reads only precomputed JSON (`viz/data.py`); VZ-05
+is the one view that otherwise calls PySCF (molecule geometry) and Qiskit
+(circuit drawing) live, on every rerun.
+
+```bash
+python -m viz.export_bundle
+```
+
+Writes `viz/bundle/` (committed, like the other scan/report JSON):
+
+- `geometry_circuit_cache.json` + `circuits/*.png` -- every saved scan point's
+  geometry, and one circuit PNG per (molecule, ansatz) (a circuit depends only
+  on orbital/electron count, not bond length, so one PNG covers every point
+  for that molecule). `viz/views/molecule_circuit.py`'s `geometry()` and
+  `_cached_circuit_png()` read this first and fall back to a live PySCF/Qiskit
+  call only for a point the bundle doesn't have yet (e.g. mid-development,
+  before re-running the export) -- so the live dashboard itself runs with
+  PySCF/Qiskit disabled once the bundle covers every molecule in the saved
+  scan data, same as every other view already does.
+- `figures/*.png` -- one static PNG per molecule for the PES curve (VZ-02),
+  accuracy gap (VZ-03, reusing `generate_comparison_report.py`'s own
+  `_plot_molecule`, extended here to also cover N2's classical-only summary
+  row), convergence/circuit-cost (VZ-04, preferring a scan point where both
+  UCCSD and ADAPT-VQE ran, for the more interesting slide), and the combined
+  3D-geometry-plus-circuit view (VZ-05, reusing the cache above -- no new
+  PySCF/Qiskit call). Every figure prints its honest-framing note directly on
+  the image (NFR-07): the dashboard-wide banner (`viz.framing.FRAMING_NOTE`)
+  for PES/convergence figures, and each molecule's own comparison-report
+  `note` for accuracy-gap figures -- so N2's figure states its measured
+  VQE-infeasibility note (MOLEQ-43), not a generic one.
+
+Re-run `python -m viz.export_bundle` whenever the scan/comparison JSON
+changes; it is the only place in the bundle's lifecycle that imports
+PySCF/Qiskit. `tests/test_offline_bundle.py` proves the cached path never
+reaches the live PySCF/Qiskit fallback for a cached point (by making those
+fallback functions raise if called, not by trying to actually uninstall
+either package), and that every exported figure carries the note its
+on-dashboard counterpart would show.
+
 ## CTS offline rehearsal checklist
 
 - Install the pinned dependencies before rehearsal; no network access is needed
   after installation.
+- Run `python -m viz.export_bundle` once beforehand (needs PySCF/Qiskit) so
+  `viz/bundle/` is current for the molecules/points being demoed.
 - Launch using the command above with the committed, precomputed JSON files.
 - Confirm each listed molecule and ansatz has the expected saved rows, and
   flagged runs remain visible.
 - Confirm the framing banner and each comparison view's own note, error vs. FCI,
   and tolerance are visible without hover.
-- Do not run PySCF/Qiskit scans during the presentation.
+- Do not run PySCF/Qiskit scans during the presentation. The dashboard itself
+  no longer needs either package installed, for any view, once the bundle is
+  current -- but do not uninstall them before the rehearsal above.
+- Keep `viz/bundle/figures/` open (or exported to the slide deck) as the
+  fallback if the live dashboard can't be shown at all (no laptop, no time).
 
 ## Accuracy gap (VZ-03, viz/views/accuracy_gap.py)
 
