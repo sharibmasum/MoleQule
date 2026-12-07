@@ -24,6 +24,7 @@ in the repo, never calls PySCF or Qiskit (PRD NFR-08).
 | `quantum/data/vqe_bond_scan_results.json` | `quantum/scripts/run_scan.py` | UCCSD VQE per bond length |
 | `quantum/data/vqe_ansatz_scan_results.json` | `quantum/scripts/run_ansatz_scan.py` | `efficient_su2` runs (3 seeds each) + `circuit_cost` |
 | `quantum/data/comparison_report.json` | `quantum/scripts/generate_comparison_report.py` | Comparison rows and summaries, including the required honest-framing `note` |
+| `quantum/data/adapt_vqe_scan_results.json` | `quantum/scripts/run_adapt_scan.py` | ADAPT-VQE re-runs of the UCCSD-flagged H₄/H₆ points, for VZ-04's side-by-side view |
 
 Missing files load as empty instead of crashing. All inputs are read as saved;
 the dashboard does not recompute energies or introduce a parallel schema.
@@ -32,11 +33,15 @@ the dashboard does not recompute energies or introduce a parallel schema.
 
 - **`viz/data.py`**: pure Python, no Streamlit. `load_scan_data()` reads the
   files into `ScanData` (`classical`, `vqe_bond_scan`, `ansatz_scan`,
-  `comparison_report`, and `sources`); `list_molecules()` /
+  `comparison_report`, `adapt_vqe_scan`, and `sources`); `list_molecules()` /
   `list_ansatzes()` discover what's in them;
   `scan_points(data, molecule, ansatz)` joins classical + VQE rows by bond
   length (rounded to 6 decimals) and returns each row unchanged; `circuit_cost()`
-  returns the saved gate/depth figures. The comparison report remains available
+  returns the saved gate/depth figures, checking the ansatz-scan file first
+  and falling back to the main bond scan's own per-molecule `circuit_cost`
+  (MOLEQ-56). `convergence_points()`/`convergence_runs()` (VZ-04) find every
+  saved optimizer run -- UCCSD and, where re-run, ADAPT-VQE -- at one exact
+  (molecule, bond_length). The comparison report remains available
   unchanged on `data.comparison_report` for comparison views. Reuse this API in
   views and in the VZ-06 static export.
 - **`viz/app.py`**: the shell. Sidebar = molecule, ansatz, view. Molecules and
@@ -141,3 +146,25 @@ a horizontal legend, an always-visible bordered honest-framing note, and
 per-molecule comparison cards plus a summary table retaining every report
 row and note. No chemistry is recomputed and no energy values are derived in
 the view.
+
+## Convergence & circuit cost (VZ-04, `viz/views/convergence_cost.py`)
+
+Plots the optimizer's per-evaluation energy trace (`energy_trace_ha`, saved by
+`run_scan.py`/`run_adapt_scan.py` since MOLEQ-56) against the exact FCI
+reference for the selected (molecule, bond length), and shows `circuit_cost()`
+figures next to it -- so the audience sees *why* a bigger molecule costs more,
+not just that it does.
+
+- A point selector lists every bond length with a saved run (UCCSD and/or
+  ADAPT-VQE, via `convergence_points()`); `convergence_runs()` returns every
+  saved run at that exact point.
+- Where a point was re-run under ADAPT-VQE (the H₄/H₆ points UCCSD missed,
+  AA-02), both ansatzes' traces are plotted together, flagged runs dashed.
+- UCCSD's circuit cost comes straight from `run_scan.py`'s saved, per-molecule
+  `circuit_cost` (MOLEQ-56) -- never recomputed or hand-copied. ADAPT-VQE has
+  no single fixed circuit (it grows per point), so its card shows the run's own
+  saved operator count instead of a `circuit_cost()` dict; this is stated
+  on-screen, not left implicit.
+- `len(energy_trace_ha)` is the number of energy *evaluations*, including
+  line-search steps -- more than the number of accepted optimizer iterations;
+  the x-axis is labelled accordingly.
