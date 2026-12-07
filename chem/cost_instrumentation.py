@@ -19,14 +19,26 @@ Design choices (aimed at "rough but reproducible", not precise):
   * Each measurement is repeated (default 3) and the median wall time is
     reported alongside the raw runs.
 
-Usage:
-    python cost_instrumentation.py --out data/classical_costs.json
-    python cost_instrumentation.py --basis sto-3g --repeats 5 --threads 1
+Results are MERGED into the output file: only the molecules you ask for are
+added or replaced, every other entry is left byte-for-byte untouched (NFR-01).
+Entries measured after the file was first written carry their own "machine"
+block, because timings are only comparable within one machine.
+
+Hartree-Fock uses chem.chemistry._run_hf (the same converged, stability-checked
+RHF the scans use), so the CCSD(T)/FCI costs here are for the same reference
+the benchmark energies come from. Square H4 needs this: plain RHF can land on a
+saddle point.
+
+Usage (run from the repo root):
+    python -m chem.cost_instrumentation                       # H4, H6 (KO-03)
+    python -m chem.cost_instrumentation --molecules N2        # stretch (KO-02)
+    python -m chem.cost_instrumentation --repeats 5 --threads 1
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime as _dt
 import json
 import math
@@ -38,6 +50,7 @@ import subprocess
 import sys
 import time
 from importlib import metadata
+from pathlib import Path
 from typing import Any, Callable
 
 # ---------------------------------------------------------------------------
@@ -175,41 +188,46 @@ def profile_call(setup: Callable[..., Callable[[], Any]], args: tuple = (), repe
 # ---------------------------------------------------------------------------
 
 GEOMETRIES = {
-    # Representative bond lengths in Angstrom (near equilibrium).
-    "H2": ("H 0 0 0; H 0 0 {r}", 0.735),
-    "LiH": ("Li 0 0 0; H 0 0 {r}", 1.60),
+    # Representative bond lengths in Angstrom (near equilibrium, or the preset
+    # default). Mirrors chem.chemistry.DEFAULT_BOND_LENGTHS; kept as a literal
+    # here so this module still imports without PySCF (tests/test_chemistry.py
+    # asserts the two stay in sync). Geometry itself comes from build_molecule.
+    "H2": 0.735,
+    "LiH": 1.60,
+    "H4": 1.0,    # square, side length
+    "H6": 1.0,    # linear chain, adjacent spacing
+    "N2": 1.098,  # stretch (KO-02)
 }
 
 
-def _build_mol(name: str, r: float, basis: str):
-    from pyscf import gto
+def _chem():
+    """chem.chemistry, whether run as `python -m chem.cost_instrumentation`
+    (repo root) or as a plain script from inside chem/."""
+    try:
+        from chem import chemistry
+    except ImportError:
+        import chemistry  # type: ignore
+    return chemistry
 
-    template, _ = GEOMETRIES[name]
-    return gto.M(atom=template.format(r=r), basis=basis, unit="Angstrom",
-                 charge=0, spin=0, verbose=0)
+
+def _build_mol(name: str, r: float, basis: str):
+    return _chem().build_molecule(name, basis=basis, bond_length=r)
 
 
 def _converged_rhf(mol):
-    from pyscf import scf
-
-    mf = scf.RHF(mol)
-    mf.conv_tol = 1e-10
-    mf.kernel()
-    if not mf.converged:
-        raise RuntimeError("RHF did not converge")
-    return mf
+    """The pipeline's own converged, stability-checked RHF (untimed prerequisite)."""
+    return _chem()._run_hf(mol)
 
 
 def setup_hf(name: str, r: float, basis: str):
-    from pyscf import scf
-
+    chemistry = _chem()
     mol = _build_mol(name, r, basis)
-    mf = scf.RHF(mol)
-    mf.conv_tol = 1e-10
 
     def run():
-        e = mf.kernel()
-        return {"energy_ha": float(e), "converged": bool(mf.converged)}
+        # Times the full pipeline HF, including the stability check (and the
+        # Newton re-solve when RHF starts on a saddle point, e.g. square H4).
+        mf = chemistry._run_hf(mol)
+        return {"energy_ha": float(mf.e_tot), "converged": bool(mf.converged)}
 
     return run
 
@@ -281,10 +299,7 @@ def machine_info(threads: int) -> dict[str, Any]:
 
 
 def instrument_molecule(name: str, r: float, basis: str, repeats: int) -> dict[str, Any]:
-    from pyscf import gto  # parent only needs this for orbital counts
-
-    template, _ = GEOMETRIES[name]
-    mol = gto.M(atom=template.format(r=r), basis=basis, verbose=0)
+    mol = _build_mol(name, r, basis)  # parent only needs this for orbital counts
     entry: dict[str, Any] = {"bond_length_angstrom": r, "basis": basis,
                              **n_determinants_for_mol(mol), "methods": {}}
 
@@ -301,12 +316,37 @@ def instrument_molecule(name: str, r: float, basis: str, repeats: int) -> dict[s
     return entry
 
 
+DEFAULT_OUT = Path(__file__).resolve().parent / "data" / "classical_costs.json"
+DEFAULT_DESCRIPTION = "Classical cost scaling: determinant count, wall time, peak memory"
+
+
+def merge_report(existing: dict[str, Any] | None, machine: dict[str, Any],
+                 measured: dict[str, Any]) -> dict[str, Any]:
+    """Fold freshly measured molecule entries into an existing report.
+
+    Entries not in `measured` are returned unchanged (NFR-01: the H2/LiH
+    baseline must not move). With no existing report, `machine` becomes the
+    top-level block, exactly the original schema. With one, each new entry
+    carries its own "machine" block, since timings/memory only compare within
+    one machine and memory_method may differ (getrusage vs tracemalloc).
+    """
+    if existing is None:
+        return {"description": DEFAULT_DESCRIPTION, "machine": machine,
+                "molecules": dict(measured)}
+    report = copy.deepcopy(existing)
+    report.setdefault("molecules", {})
+    for name, entry in measured.items():
+        report["molecules"][name] = {**entry, "machine": machine}
+    return report
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default="data/classical_costs.json",
-                    help="where to write results (commit this next to MOLEQ-24's energy data)")
+    ap.add_argument("--out", default=str(DEFAULT_OUT),
+                    help="results file; molecules not measured this run are kept as-is")
     ap.add_argument("--basis", default="sto-3g")
-    ap.add_argument("--molecules", nargs="+", default=list(GEOMETRIES), choices=list(GEOMETRIES))
+    ap.add_argument("--molecules", nargs="+", default=["H4", "H6"], choices=list(GEOMETRIES),
+                    help="default H4 H6 (KO-03); add N2 for the stretch molecule (KO-02)")
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--threads", type=int, default=1,
                     help="BLAS/OpenMP threads (default 1 for cross-machine comparability)")
@@ -317,19 +357,27 @@ def main(argv: list[str] | None = None) -> int:
                 "VECLIB_MAXIMUM_THREADS"):
         os.environ[var] = str(args.threads)
 
-    report = {"description": "Classical cost scaling: determinant count, wall time, peak memory",
-              "machine": machine_info(args.threads), "molecules": {}}
-    for name in args.molecules:
-        _, r = GEOMETRIES[name]
-        report["molecules"][name] = instrument_molecule(name, r, args.basis, args.repeats)
+    if MEMORY_METHOD == "tracemalloc":
+        print("WARNING: no `resource` module on this OS, so peak memory comes from "
+              "tracemalloc, which misses PySCF's C-level allocations and will read far "
+              "lower than the getrusage numbers already in the file. Run in WSL/Linux/macOS "
+              "for comparable memory figures.", flush=True)
 
-    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    with open(args.out, "w") as fh:
+    measured = {}
+    for name in args.molecules:
+        measured[name] = instrument_molecule(name, GEOMETRIES[name], args.basis, args.repeats)
+
+    out = Path(args.out)
+    existing = json.loads(out.read_text()) if out.exists() else None
+    report = merge_report(existing, machine_info(args.threads), measured)
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w") as fh:
         json.dump(report, fh, indent=2)
         fh.write("\n")
 
-    print(f"\nwrote {args.out}")
-    for name, m in report["molecules"].items():
+    print(f"\nwrote {out}")
+    for name, m in measured.items():
         print(f"{name}: N_det={m['n_det']} (FCI vector {m['n_det_fci_vector']})")
         for meth, d in m["methods"].items():
             print(f"  {meth:8s} {d['wall_s_median']*1e3:9.2f} ms  "

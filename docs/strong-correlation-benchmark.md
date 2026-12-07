@@ -13,10 +13,28 @@ The H₄ and H₆ classical and VQE scans use **STO-3G** (`charge=0`, `spin=0`) 
 | H₄ | `square` | 8 | Square in xy-plane; `bond_length` is the side length | 0.6, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5 | 1.0 |
 | H₆ | `linear_chain` | 12 | Linear chain along x-axis; `bond_length` is adjacent-H spacing | 0.6, 0.8, 1.0, 1.2, 1.5, 1.8, 2.0 | 1.0 |
 
+| N₂ (stretch, `KO-02`) | `diatomic` | 20 | N–N along z; `bond_length` is the bond length | 0.9, 1.0, 1.098, 1.3, 1.6, 2.0, 2.5, 3.0 | 1.098 |
+
+N₂'s grid runs from the experimental equilibrium (1.098 Å) out to a clearly stretched 3.0 Å, where single-reference CCSD(T) is expected to degrade (FR-31). It is a **proposed** grid, to be confirmed by the team before scans run (PRD §2); N₂ has no scan results yet (Gate P2-4 is stretch). `N_det` for N₂/STO-3G is C(10,7)² = 14,400, still trivial for exact FCI.
+
 The grids are defined in `chem.chemistry.SCAN_LENGTHS` and reused by `chem/run_classical_scan.py` and `quantum/scan_config.py`. Existing H₂/LiH grids and saved baseline rows remain unchanged (`NFR-01`).
 
 - **Square H₄ ($D_{4h}$) RHF stability:** Square H₄ has a degenerate HOMO/LUMO ($e_u$) that can trap plain `scf.RHF` on a higher-energy saddle point. `_run_hf()` checks internal RHF stability (`mf.stability(internal=True, external=False)`) and follows any instability with `mf.newton()` so both classical and VQE scans stay on a single smooth RHF branch.
 - **Classical flagging (`NFR-02`):** `chem/data/classical_scan_results.json` preserves existing H₂/LiH entries byte-for-byte and adds H₄/H₆ entries with HF, CCSD(T), FCI, `geometry_kind`, `ccsd_t_converged`, and `energy_ordering_ok`. Points where non-variational CCSD(T) undershoots FCI (or where CCSD fails to converge, storing `null`) are flagged rather than dropped.
+
+## Classical cost measurements (`KO-03`, NFR-06)
+
+`chem/data/classical_costs.json` holds measured wall-clock, peak memory and `N_det` for HF / CCSD(T) / FCI. H₂ and LiH were measured first; H₄/H₆ (and N₂, if run) are added with:
+
+```bash
+python -m chem.cost_instrumentation                    # H4, H6
+python -m chem.cost_instrumentation --molecules N2     # stretch
+```
+
+- **Merge, don't overwrite.** Only the molecules named are added or replaced; every other entry stays byte-for-byte (`NFR-01`). Entries added later carry their own `machine` block.
+- **Same HF as the scans.** HF uses `chem.chemistry._run_hf` (converged, stability-checked), so the CCSD(T)/FCI costs belong to the same reference as the benchmark energies. This matters for square H₄. The `HF` timing therefore includes the stability check (and the Newton re-solve when it triggers), unlike the plain-RHF timing in the original H₂/LiH rows.
+- **Compare timings only within one `machine` block.** Different machines/thread counts are not comparable. On Windows there is no `resource` module, so peak memory falls back to `tracemalloc` (misses PySCF's C allocations) and the script warns. Run under WSL/Linux/macOS for memory figures comparable to the existing rows.
+- The claim these numbers back is only "FCI is cheap at these sizes" (PRD §3): they show algorithm accuracy was measured on a classical simulator, **not** quantum hardware advantage.
 
 ## Initial H₄/H₆ UCCSD VQE scan (`SN-01`)
 

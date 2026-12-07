@@ -36,6 +36,7 @@ BOND_LENGTHS = {
     "LiH": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.2, 2.6, 3.0],
     "H4": SCAN_LENGTHS["H4"],
     "H6": SCAN_LENGTHS["H6"],
+    "N2": SCAN_LENGTHS["N2"],  # stretch (KO-02); not yet run through VQE (SN-03)
 }
 
 DATA_DIR = Path(__file__).parent / "data"

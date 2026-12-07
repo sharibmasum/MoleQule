@@ -11,6 +11,15 @@ from quantum.scan_config import BOND_LENGTHS, build_point, SCAN_RESULTS_PATH
 def test_strong_correlation_lengths_match_classical_grid():
     assert BOND_LENGTHS["H4"] == SCAN_LENGTHS["H4"]
     assert BOND_LENGTHS["H6"] == SCAN_LENGTHS["H6"]
+    assert BOND_LENGTHS["N2"] == SCAN_LENGTHS["N2"]
+
+
+def test_n2_scan_order_is_largest_first():
+    from quantum.scan_config import scan_order
+
+    order = scan_order("N2")
+    assert order == sorted(SCAN_LENGTHS["N2"], reverse=True)
+    assert order[0] == max(SCAN_LENGTHS["N2"])
 
 
 @pytest.mark.parametrize(

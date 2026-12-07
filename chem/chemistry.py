@@ -5,6 +5,7 @@ Default H2 bond length: 0.735 Angstrom.
 Default LiH bond length: 1.6 Angstrom.
 Default H4 square side length: 1.0 Angstrom.
 Default H6 chain spacing: 1.0 Angstrom.
+Default N2 bond length: 1.098 Angstrom (experimental equilibrium; stretch, KO-02).
 """
 
 import numpy as np
@@ -15,6 +16,7 @@ DEFAULT_BOND_LENGTHS = {
     "LiH": 1.6,
     "H4": 1.0,
     "H6": 1.0,
+    "N2": 1.098,
 }
 
 GEOMETRY_KINDS = {
@@ -22,6 +24,7 @@ GEOMETRY_KINDS = {
     "LiH": "diatomic",
     "H4": "square",
     "H6": "linear_chain",
+    "N2": "diatomic",
 }
 
 PRESETS = {
@@ -29,6 +32,7 @@ PRESETS = {
     "LiH": "Li 0 0 0; H 0 0 1.6",
     "H4": "H 0 0 0; H 1 0 0; H 1 1 0; H 0 1 0",
     "H6": "H 0 0 0; H 1 0 0; H 2 0 0; H 3 0 0; H 4 0 0; H 5 0 0",
+    "N2": "N 0 0 0; N 0 0 1.098",
 }
 
 SCAN_LENGTHS = {
@@ -36,6 +40,10 @@ SCAN_LENGTHS = {
     "LiH": [1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.3, 2.6],
     "H4": [0.6, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5],
     "H6": [0.6, 0.8, 1.0, 1.2, 1.5, 1.8, 2.0],
+    # N2 (stretch, KO-02): equilibrium 1.098 A out to a clearly stretched 3.0 A,
+    # past where single-reference CCSD(T) is expected to degrade (PRD FR-31).
+    # Proposed grid: confirm with the team before running scans (PRD §2).
+    "N2": [0.9, 1.0, 1.098, 1.3, 1.6, 2.0, 2.5, 3.0],
 }
 
 
@@ -43,7 +51,7 @@ def build_molecule(geometry, basis="sto-3g", charge=0, spin=0,
                    bond_length=None):
     """Build a molecule from a preset or a custom geometry.
 
-    bond_length: optional distance in Angstrom for H2, LiH, H4, or H6
+    bond_length: optional distance in Angstrom for H2, LiH, H4, H6, or N2
                  presets. For H4 it is the square side length; for H6
                  it is the spacing between adjacent atoms.
     """
@@ -61,6 +69,8 @@ def build_molecule(geometry, basis="sto-3g", charge=0, spin=0,
             atom = f"H 0 0 0; H 0 0 {length}"
         elif geometry == "LiH":
             atom = f"Li 0 0 0; H 0 0 {length}"
+        elif geometry == "N2":
+            atom = f"N 0 0 0; N 0 0 {length}"
         elif geometry == "H4":
             atom = (
                 f"H 0 0 0; H {length} 0 0; "
@@ -76,7 +86,7 @@ def build_molecule(geometry, basis="sto-3g", charge=0, spin=0,
     else:
         if bond_length is not None:
             raise ValueError(
-                "bond_length is supported only for H2, LiH, H4, and H6 presets"
+                "bond_length is supported only for H2, LiH, H4, H6, and N2 presets"
             )
         atom = geometry
 
