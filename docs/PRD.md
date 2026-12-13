@@ -110,13 +110,12 @@ Measured directly from the repository.
 | Qubit mapping ceiling exercised so far | 12 (LiH, H₆). N₂ (20 qubits) builds, but one noiseless UCCSD energy evaluation takes about 120 s, so its VQE scan is measured-infeasible. | The ceiling Phase 3's qubit reduction (FR-37) targets |
 | Simulation backend | Noiseless statevector (`StatevectorEstimator`) | No hardware noise modeled — Phase 3's starting point, not Phase 2's |
 
-### 4.4 What's explicitly out of scope today (the gap §6–§11 close)
+### 4.4 What's still missing (the gap §6–§11 close)
 
-- No benchmark molecule has been run past the point where CCSD(T) is expected to struggle — H₂ and LiH's scanned ranges stay inside CCSD(T)'s comfort zone.
-- No second ansatz family beyond UCCSD/`efficient_su2` — no ADAPT-VQE or other adaptive method exists yet, so there is no fallback if UCCSD itself degrades at strong correlation.
-- No automated regression test for the VQE scan pipeline (`run_vqe`, `run_scan.py`) — only the classical reference pipeline has pytest coverage.
-- No noise model, no real-hardware run, no CI pipeline running any test suite automatically.
-- No visualization layer exists — every current output is a JSON file (`vqe_bond_scan_results.json`, `classical_scan_results.json`) or a markdown table; nothing here is demoable without reading code.
+- No noise model (FR-35), no real-hardware run (FR-36) and no qubit-reduction technique (FR-37): Phase 3 hasn't started.
+- CI runs on every pull request but doesn't block merging yet. Gate H4 stays open until `pytest` is a required status check on `main` (`docs/ci.md`).
+- No VQE result for N₂, so Gate P2-4 (stretch) doesn't pass. The options (an active-space or frozen-core N₂, or N₂ classical-only for good) are a team decision recorded in `docs/strong-correlation-benchmark.md`.
+- H₄ stays flagged under both UCCSD and ADAPT-VQE from the HF start (`docs/adapt-vqe.md`).
 
 ---
 
