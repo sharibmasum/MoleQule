@@ -1,6 +1,6 @@
 # PRD: MoleQule — quantum simulation benchmarked where classical chemistry actually struggles
 
-Version 2.2, Nov 25, 2026. This revises v2.1 (same date) — same scope and honest-framing commitments, now with Phase 2/3 ticket ownership rebalanced across all five contributors (§12) so the workload isn't concentrated on two people while a fifth has none; no requirement, gate, or locked decision changes.
+Version 2.3, Dec 12, 2026. This revises v2.2 (Nov 25, 2026, which rebalanced Phase 2/3 ticket ownership across all five contributors, §12): §4 now describes what Phase 2 actually shipped and its measured results, and §9.1 notes where the saved scan files differ from the target schema (MOLEQ-57, MOLEQ-60). No requirement, gate, or locked decision changes.
 
 > **For agents:** read this file before every task. It is the source of truth for scope, decisions, and what "done" means for each phase. The per-feature write-ups this PRD requires (§13) describe *how* something works; this PRD describes *what* to build and *why*, including the honest-framing rules in §3 that are not optional. To change a locked decision (§3) or the architecture (§8), open a PR that edits this file.
 
