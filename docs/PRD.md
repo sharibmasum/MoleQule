@@ -77,16 +77,22 @@ A classical reference pipeline (`chem/`) builds a molecule in PySCF, runs restri
 
 ### 4.2 What is actually built
 
+As of Dec 12, 2026, Phase 1 and the Phase 2 work (EP-1, EP-2's SN-01–SN-03, EP-3's AA-01/AA-02, EP-5, and FR-30's tests) are merged on `main`. Phase 3 hasn't started, apart from CI.
+
 | Area | What ships today |
 |---|---|
 | Classical reference pipeline | `build_molecule` (presets + arbitrary custom geometry strings), `build_hamiltonian` (HF orbitals → MO-basis one/two-electron integrals), `classical_references` (HF, CCSD(T), exact FCI from one consistent HF run) |
+| Benchmark molecules | Presets and scan grids for H₂, LiH, square H₄ (8 qubits), linear H₆ (12) and N₂ (20), STO-3G (`chem/chemistry.py`, `quantum/scan_config.py`). Classical HF/CCSD(T)/FCI scans exist for all five (`chem/data/classical_scan_results.json`); UCCSD VQE scans for H₂, LiH, H₄ and H₆ (`quantum/data/vqe_bond_scan_results.json`). N₂'s VQE scan is measured-infeasible on this pipeline and isn't run (`docs/strong-correlation-benchmark.md`). |
 | Qubit mapping | Jordan-Wigner via qiskit-nature, generalized to `2 × n_orbitals` qubits for any closed-shell molecule; HF-occupied-qubit logic derived from orbital/electron counts, not hardcoded indices |
-| Ansatzes | Hardware-efficient `efficient_su2` (HF-state-at-zero-angles construction) and chemistry-motivated `UCCSD` (HF reference + single/double excitations, pre-transpiled for fast gradient evaluation) |
+| Ansatzes | Hardware-efficient `efficient_su2` (HF-state-at-zero-angles construction), chemistry-motivated `UCCSD` (HF reference + single/double excitations, pre-transpiled for fast gradient evaluation), and ADAPT-VQE (`quantum/adapt_vqe.py`, FR-33), built after Gate P2-3 triggered and run on the flagged H₄/H₆ points (`docs/adapt-vqe.md`) |
 | VQE runner | `run_vqe`: L-BFGS-B (optional analytic reverse-mode gradient) or COBYLA; configurable multi-start restarts (narrow + wide sampling) or a single deterministic start (`x0`) for HF-anchored ansatzes like UCCSD; restarts run in parallel worker processes |
-| Bond-length scanning | `quantum/scripts/run_scan.py` (VQE) and `chem/run_classical_scan.py` (classical references) — both resumable, both flag (not silently hide) any point that misses chemical accuracy |
-| Circuit-cost instrumentation | `scan_config.py`'s `circuit_cost`: qubit count, gate count, two-qubit gate count, depth, in a fixed basis gate set, independent of bond length |
-| Classical cost instrumentation | `chem/cost_instrumentation.py`: subprocess-isolated wall-clock timing, peak-RSS memory, determinant counting (`N_det`) for HF/CCSD(T)/FCI |
-| Testing | 28 pytest tests covering the classical reference pipeline (`tests/test_chemistry.py`), run from the repo root |
+| Bond-length scanning | `quantum/scripts/run_scan.py` (VQE), `quantum/scripts/run_adapt_scan.py` (ADAPT-VQE) and `chem/run_classical_scan.py` (classical references) — all flag (not silently hide) any point that misses chemical accuracy. VQE scan rows also save the optimizer's `energy_trace_ha`. |
+| Comparison report | `quantum/scripts/generate_comparison_report.py` writes `quantum/data/comparison_report.json` (per-point errors vs. FCI and §9.2 summary rows with `gap_observed` and the honest-framing `note`) and one error plot per molecule (FR-32, FR-34) |
+| Circuit-cost instrumentation | `scan_config.py`'s `circuit_cost`: qubit count, gate count, two-qubit gate count, depth, in a fixed basis gate set, independent of bond length; saved per molecule in the VQE scan file |
+| Classical cost instrumentation | `chem/cost_instrumentation.py`: subprocess-isolated wall-clock timing, peak-RSS memory, determinant counting (`N_det`) for HF/CCSD(T)/FCI; measured for all five molecules (`chem/data/classical_costs.json`) |
+| Visualization | `viz/`: a Streamlit dashboard (`streamlit run viz/app.py`) with overview, potential-energy-curve, accuracy-gap, convergence & circuit-cost, and 3D molecule & circuit views, reading only the saved JSON; `python -m viz.export_bundle` builds the offline bundle and slide figures in `viz/bundle/` (FR-39–44, `docs/visualization.md`) |
+| Testing | 182 pytest tests, run from the repo root: the classical pipeline, `run_vqe`, the ansatz builders, ADAPT-VQE, the scan scripts' resume/flagging logic, the comparison report and the dashboard (`docs/testing.md`) |
+| CI | `.github/workflows/tests.yml` runs the full suite on every pull request and every push to `main` (`docs/ci.md`). A red run doesn't block merging yet: `pytest` still has to be made a required check on `main` (Gate H4). |
 
 ### 4.3 Current metrics
 
