@@ -1,6 +1,6 @@
 # PRD: MoleQule — quantum simulation benchmarked where classical chemistry actually struggles
 
-Version 2.2, Nov 25, 2026. This revises v2.1 (same date) — same scope and honest-framing commitments, now with Phase 2/3 ticket ownership rebalanced across all five contributors (§12) so the workload isn't concentrated on two people while a fifth has none; no requirement, gate, or locked decision changes.
+Version 2.3, Dec 12, 2026. This revises v2.2 (Nov 25, 2026, which rebalanced Phase 2/3 ticket ownership across all five contributors, §12): §4 now describes what Phase 2 actually shipped and its measured results, and §9.1 notes where the saved scan files differ from the target schema (MOLEQ-57, MOLEQ-60). No requirement, gate, or locked decision changes.
 
 > **For agents:** read this file before every task. It is the source of truth for scope, decisions, and what "done" means for each phase. The per-feature write-ups this PRD requires (§13) describe *how* something works; this PRD describes *what* to build and *why*, including the honest-framing rules in §3 that are not optional. To change a locked decision (§3) or the architecture (§8), open a PR that edits this file.
 
@@ -44,7 +44,7 @@ Version 2.2, Nov 25, 2026. This revises v2.1 (same date) — same scope and hone
 - `qiskit-aer` noise models calibrated to published device error rates, run against whichever Phase 2 molecules showed a real VQE/CCSD(T) gap.
 - A validated run on real quantum hardware (even H₂ or LiH, as a credibility milestone — see the prior PRD's roadmap item 3).
 - Qubit-reduction techniques (symmetry-based / parity reduction, active-space selection) to push past whatever qubit ceiling Phase 2 hits.
-- CI automation: the existing 28-test pytest suite, plus a smoke test for the Phase 2 scan scripts, running on every pull request instead of manually before merge.
+- CI automation: the full pytest suite (the classical-pipeline tests plus FR-30's VQE/scan tests) running on every pull request instead of manually before merge.
 
 **Non-goals — Phase 3**
 - Still no claim of hardware *advantage* over classical methods at these system sizes — Phase 3 is about demonstrating VQE *runs correctly* on noisy hardware, which is a different and separate claim from "is faster/better than classical."
@@ -77,16 +77,22 @@ A classical reference pipeline (`chem/`) builds a molecule in PySCF, runs restri
 
 ### 4.2 What is actually built
 
+As of Dec 12, 2026, Phase 1 and the Phase 2 work (EP-1, EP-2's SN-01–SN-03, EP-3's AA-01/AA-02, EP-5, and FR-30's tests) are merged on `main`. Phase 3 hasn't started, apart from CI.
+
 | Area | What ships today |
 |---|---|
 | Classical reference pipeline | `build_molecule` (presets + arbitrary custom geometry strings), `build_hamiltonian` (HF orbitals → MO-basis one/two-electron integrals), `classical_references` (HF, CCSD(T), exact FCI from one consistent HF run) |
+| Benchmark molecules | Presets and scan grids for H₂, LiH, square H₄ (8 qubits), linear H₆ (12) and N₂ (20), STO-3G (`chem/chemistry.py`, `quantum/scan_config.py`). Classical HF/CCSD(T)/FCI scans exist for all five (`chem/data/classical_scan_results.json`); UCCSD VQE scans for H₂, LiH, H₄ and H₆ (`quantum/data/vqe_bond_scan_results.json`). N₂'s VQE scan is measured-infeasible on this pipeline and isn't run (`docs/strong-correlation-benchmark.md`). |
 | Qubit mapping | Jordan-Wigner via qiskit-nature, generalized to `2 × n_orbitals` qubits for any closed-shell molecule; HF-occupied-qubit logic derived from orbital/electron counts, not hardcoded indices |
-| Ansatzes | Hardware-efficient `efficient_su2` (HF-state-at-zero-angles construction) and chemistry-motivated `UCCSD` (HF reference + single/double excitations, pre-transpiled for fast gradient evaluation) |
+| Ansatzes | Hardware-efficient `efficient_su2` (HF-state-at-zero-angles construction), chemistry-motivated `UCCSD` (HF reference + single/double excitations, pre-transpiled for fast gradient evaluation), and ADAPT-VQE (`quantum/adapt_vqe.py`, FR-33), built after Gate P2-3 triggered and run on the flagged H₄/H₆ points (`docs/adapt-vqe.md`) |
 | VQE runner | `run_vqe`: L-BFGS-B (optional analytic reverse-mode gradient) or COBYLA; configurable multi-start restarts (narrow + wide sampling) or a single deterministic start (`x0`) for HF-anchored ansatzes like UCCSD; restarts run in parallel worker processes |
-| Bond-length scanning | `quantum/scripts/run_scan.py` (VQE) and `chem/run_classical_scan.py` (classical references) — both resumable, both flag (not silently hide) any point that misses chemical accuracy |
-| Circuit-cost instrumentation | `scan_config.py`'s `circuit_cost`: qubit count, gate count, two-qubit gate count, depth, in a fixed basis gate set, independent of bond length |
-| Classical cost instrumentation | `chem/cost_instrumentation.py`: subprocess-isolated wall-clock timing, peak-RSS memory, determinant counting (`N_det`) for HF/CCSD(T)/FCI |
-| Testing | 28 pytest tests covering the classical reference pipeline (`tests/test_chemistry.py`), run from the repo root |
+| Bond-length scanning | `quantum/scripts/run_scan.py` (VQE), `quantum/scripts/run_adapt_scan.py` (ADAPT-VQE) and `chem/run_classical_scan.py` (classical references) — all flag (not silently hide) any point that misses chemical accuracy. VQE scan rows also save the optimizer's `energy_trace_ha`. |
+| Comparison report | `quantum/scripts/generate_comparison_report.py` writes `quantum/data/comparison_report.json` (per-point errors vs. FCI and §9.2 summary rows with `gap_observed` and the honest-framing `note`) and one error plot per molecule (FR-32, FR-34) |
+| Circuit-cost instrumentation | `scan_config.py`'s `circuit_cost`: qubit count, gate count, two-qubit gate count, depth, in a fixed basis gate set, independent of bond length; saved per molecule in the VQE scan file |
+| Classical cost instrumentation | `chem/cost_instrumentation.py`: subprocess-isolated wall-clock timing, peak-RSS memory, determinant counting (`N_det`) for HF/CCSD(T)/FCI; measured for all five molecules (`chem/data/classical_costs.json`) |
+| Visualization | `viz/`: a Streamlit dashboard (`streamlit run viz/app.py`) with overview, potential-energy-curve, accuracy-gap, convergence & circuit-cost, and 3D molecule & circuit views, reading only the saved JSON; `python -m viz.export_bundle` builds the offline bundle and slide figures in `viz/bundle/` (FR-39–44, `docs/visualization.md`) |
+| Testing | 182 pytest tests, run from the repo root: the classical pipeline, `run_vqe`, the ansatz builders, ADAPT-VQE, the scan scripts' resume/flagging logic, the comparison report and the dashboard (`docs/testing.md`) |
+| CI | `.github/workflows/tests.yml` runs the full suite on every pull request and every push to `main` (`docs/ci.md`). A red run doesn't block merging yet: `pytest` still has to be made a required check on `main` (Gate H4). |
 
 ### 4.3 Current metrics
 
@@ -96,18 +102,20 @@ Measured directly from the repository.
 |---|---|---|
 | VQE correctness, H₂ (4 qubits) | 10/10 bond-length scan points converged to chemical accuracy; avg. error 3.7 × 10⁻⁹ mHa | Simulator-noise-floor accuracy on the easiest system |
 | VQE correctness, LiH (12 qubits) | 9/9 bond-length scan points converged; avg. error 0.024 mHa; avg. 21 iterations | UCCSD holds up across LiH's whole scanned bond-length range, but LiH never stretches far enough to stress CCSD(T) — see §3 |
-| Classical determinant counts (STO-3G) | H₂: 4. LiH: 225. **Projected** H₄ (square): ≈36. **Projected** H₆ (linear): ≈400. **Projected** N₂: ≈14,400. | All five stay trivial for exact FCI — the honest-framing basis for the locked decision in §3 |
-| Automated tests | 28, all passing (classical pipeline only — no VQE/scan regression tests yet, see FR-30) | Phase 1's quality gap; closes in Phase 2/3 alongside the new benchmark code |
-| Qubit mapping ceiling exercised so far | 12 (LiH) | Phase 2's N₂ (20 qubits) and H₆ (12 qubits, matching LiH) are the first test of whether the pipeline holds at or past today's ceiling |
+| UCCSD VQE, square H₄ (8 qubits) | 2/7 scan points within chemical accuracy; max error 20.803 mHa (0.6 Å). ADAPT-VQE recovers none of the 5 flagged points. | Flagged, not dropped. The HF start is a symmetry-protected stationary point that traps both ansätze; 16 random UCCSD restarts reach ≈0 mHa at 0.6 and 0.8 Å (`docs/adapt-vqe.md`) |
+| UCCSD VQE, linear H₆ (12 qubits) | 4/7 scan points within chemical accuracy; max error 12.321 mHa (2.0 Å). ADAPT-VQE brings all 3 flagged points under 1.6 mHa (max 1.394 mHa), but only at its 120-operator cap. | UCCSD itself degrades at stretched H₆, as §10's first risk anticipated |
+| CCSD(T) vs. VQE, max \|CCSD(T) − FCI\| | H₂ 0.00016, LiH 0.0027, H₄ 19.812, H₆ 129.512, N₂ 203.994 mHa | A gap is observed for H₄ and H₆ (largest at 2.0 Å: CCSD(T) 19.648 vs. UCCSD 3.220 mHa for H₄; 129.512 vs. 12.321 mHa for H₆), none for H₂/LiH, and N₂ is unknown (no VQE). VQE isn't better everywhere: H₄'s worst UCCSD error, at 0.6 Å, is larger than CCSD(T)'s worst. All errors are against exact FCI on a noiseless simulator: algorithm accuracy, not hardware advantage (§3). |
+| Classical determinant counts (STO-3G) | H₂: 4. LiH: 225. H₄ (square): 36. H₆ (linear): 400. N₂: 14,400. Measured (`chem/data/classical_costs.json`); FCI median wall-clock 0.0004 s, 0.013 s, 0.0067 s, 0.048 s and 0.14 s respectively. | All five stay trivial for exact FCI — the measured basis (NFR-06) for the locked decision in §3 |
+| Automated tests | 182, all passing (`pytest` from the repo root), including the VQE/scan regression tests FR-30 asked for | CI runs them on every pull request; Gate H4 still needs them to block merging |
+| Qubit mapping ceiling exercised so far | 12 (LiH, H₆). N₂ (20 qubits) builds, but one noiseless UCCSD energy evaluation takes about 120 s, so its VQE scan is measured-infeasible. | The ceiling Phase 3's qubit reduction (FR-37) targets |
 | Simulation backend | Noiseless statevector (`StatevectorEstimator`) | No hardware noise modeled — Phase 3's starting point, not Phase 2's |
 
-### 4.4 What's explicitly out of scope today (the gap §6–§11 close)
+### 4.4 What's still missing (the gap §6–§11 close)
 
-- No benchmark molecule has been run past the point where CCSD(T) is expected to struggle — H₂ and LiH's scanned ranges stay inside CCSD(T)'s comfort zone.
-- No second ansatz family beyond UCCSD/`efficient_su2` — no ADAPT-VQE or other adaptive method exists yet, so there is no fallback if UCCSD itself degrades at strong correlation.
-- No automated regression test for the VQE scan pipeline (`run_vqe`, `run_scan.py`) — only the classical reference pipeline has pytest coverage.
-- No noise model, no real-hardware run, no CI pipeline running any test suite automatically.
-- No visualization layer exists — every current output is a JSON file (`vqe_bond_scan_results.json`, `classical_scan_results.json`) or a markdown table; nothing here is demoable without reading code.
+- No noise model (FR-35), no real-hardware run (FR-36) and no qubit-reduction technique (FR-37): Phase 3 hasn't started.
+- CI runs on every pull request but doesn't block merging yet. Gate H4 stays open until `pytest` is a required status check on `main` (`docs/ci.md`).
+- No VQE result for N₂, so Gate P2-4 (stretch) doesn't pass. The options (an active-space or frozen-core N₂, or N₂ classical-only for good) are a team decision recorded in `docs/strong-correlation-benchmark.md`.
+- H₄ stays flagged under both UCCSD and ADAPT-VQE from the HF start (`docs/adapt-vqe.md`).
 
 ---
 
@@ -257,6 +265,11 @@ Builds on the existing JSON shapes in `quantum/data/vqe_bond_scan_results.json` 
 - `ansatz`: `"uccsd"` or `"adapt_vqe"` (only populated once FR-33 exists) — every scan point states which ansatz produced it.
 - `vqe_error_mha` / `ccsd_t_error_mha`: both always computed against the same `exact_energy_ha` on the same row, so the FR-32 comparison never has to join across files to compare apples to apples.
 
+**What the saved files actually hold (v2.3, MOLEQ-60).** The shape above is the target. `quantum/data/comparison_report.json`'s `points` follow it, with `vqe_converged`/`ccsd_t_converged` in place of a single `converged` and extra `adapt_vqe_*` fields. The raw scan files keep their older shape:
+- `quantum/data/vqe_bond_scan_results.json`: every row stores `final_energy`, `exact_energy` and `error_ha` (all in Ha) rather than `vqe_energy_ha`, `exact_energy_ha` and `vqe_error_mha`. Rows carry `ansatz` and `geometry_kind` from H₄ onward. The 19 H₂/LiH rows predate those fields: they are covered by the file-level `"ansatz": "uccsd"`, and both molecules are `"diatomic"`.
+- `chem/data/classical_scan_results.json` is keyed by molecule; its H₂/LiH rows have no `molecule` or `geometry_kind` field.
+- Readers fill the gaps with those defaults (`viz/data.py`, `quantum/scripts/generate_comparison_report.py`). The legacy rows are deliberately not backfilled, so the H₂/LiH data stays byte-for-byte unchanged (NFR-01). New rows carry `ansatz` and `geometry_kind` per row.
+
 ### 9.2 Comparison report summary (new, FR-32/FR-34)
 
 ```json
@@ -310,7 +323,7 @@ Two phases from here. Phase 3 starts once Phase 2's gates pass — not on a fixe
 - **Gate H1:** A noise model calibrated to a cited, real device error-rate profile reproduces a measurably different (and reported, not just assumed) accuracy curve from the noiseless result on the Phase-2 molecule that showed the largest VQE/CCSD(T) gap.
 - **Gate H2:** A real-QPU run completes for at least one molecule, with its result recorded alongside — not instead of — the matching noiseless-simulator result.
 - **Gate H3:** A qubit-reduction technique is benchmarked on at least one Phase 2 molecule and its qubit-count/accuracy trade-off is reported.
-- **Gate H4:** CI runs the full pytest suite (FR-30 + existing 28 tests) on every pull request, red/green, blocking merge on failure.
+- **Gate H4:** CI runs the full pytest suite (FR-30's tests plus the classical-pipeline tests) on every pull request, red/green, blocking merge on failure.
 
 ---
 
