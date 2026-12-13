@@ -265,6 +265,11 @@ Builds on the existing JSON shapes in `quantum/data/vqe_bond_scan_results.json` 
 - `ansatz`: `"uccsd"` or `"adapt_vqe"` (only populated once FR-33 exists) — every scan point states which ansatz produced it.
 - `vqe_error_mha` / `ccsd_t_error_mha`: both always computed against the same `exact_energy_ha` on the same row, so the FR-32 comparison never has to join across files to compare apples to apples.
 
+**What the saved files actually hold (v2.3, MOLEQ-60).** The shape above is the target. `quantum/data/comparison_report.json`'s `points` follow it, with `vqe_converged`/`ccsd_t_converged` in place of a single `converged` and extra `adapt_vqe_*` fields. The raw scan files keep their older shape:
+- `quantum/data/vqe_bond_scan_results.json`: every row stores `final_energy`, `exact_energy` and `error_ha` (all in Ha) rather than `vqe_energy_ha`, `exact_energy_ha` and `vqe_error_mha`. Rows carry `ansatz` and `geometry_kind` from H₄ onward. The 19 H₂/LiH rows predate those fields: they are covered by the file-level `"ansatz": "uccsd"`, and both molecules are `"diatomic"`.
+- `chem/data/classical_scan_results.json` is keyed by molecule; its H₂/LiH rows have no `molecule` or `geometry_kind` field.
+- Readers fill the gaps with those defaults (`viz/data.py`, `quantum/scripts/generate_comparison_report.py`). The legacy rows are deliberately not backfilled, so the H₂/LiH data stays byte-for-byte unchanged (NFR-01). New rows carry `ansatz` and `geometry_kind` per row.
+
 ### 9.2 Comparison report summary (new, FR-32/FR-34)
 
 ```json
