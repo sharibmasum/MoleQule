@@ -44,7 +44,7 @@ Version 2.2, Nov 25, 2026. This revises v2.1 (same date) — same scope and hone
 - `qiskit-aer` noise models calibrated to published device error rates, run against whichever Phase 2 molecules showed a real VQE/CCSD(T) gap.
 - A validated run on real quantum hardware (even H₂ or LiH, as a credibility milestone — see the prior PRD's roadmap item 3).
 - Qubit-reduction techniques (symmetry-based / parity reduction, active-space selection) to push past whatever qubit ceiling Phase 2 hits.
-- CI automation: the existing 28-test pytest suite, plus a smoke test for the Phase 2 scan scripts, running on every pull request instead of manually before merge.
+- CI automation: the full pytest suite (the classical-pipeline tests plus FR-30's VQE/scan tests) running on every pull request instead of manually before merge.
 
 **Non-goals — Phase 3**
 - Still no claim of hardware *advantage* over classical methods at these system sizes — Phase 3 is about demonstrating VQE *runs correctly* on noisy hardware, which is a different and separate claim from "is faster/better than classical."
@@ -318,7 +318,7 @@ Two phases from here. Phase 3 starts once Phase 2's gates pass — not on a fixe
 - **Gate H1:** A noise model calibrated to a cited, real device error-rate profile reproduces a measurably different (and reported, not just assumed) accuracy curve from the noiseless result on the Phase-2 molecule that showed the largest VQE/CCSD(T) gap.
 - **Gate H2:** A real-QPU run completes for at least one molecule, with its result recorded alongside — not instead of — the matching noiseless-simulator result.
 - **Gate H3:** A qubit-reduction technique is benchmarked on at least one Phase 2 molecule and its qubit-count/accuracy trade-off is reported.
-- **Gate H4:** CI runs the full pytest suite (FR-30 + existing 28 tests) on every pull request, red/green, blocking merge on failure.
+- **Gate H4:** CI runs the full pytest suite (FR-30's tests plus the classical-pipeline tests) on every pull request, red/green, blocking merge on failure.
 
 ---
 

@@ -126,7 +126,7 @@ Gates are tracked as labels. A gate passes when every ticket carrying its label 
 | `gate-H1` | A noise model calibrated to a cited, real device error-rate profile reproduces a measurably different, reported accuracy curve from the noiseless result on the Phase 2 molecule with the largest gap |
 | `gate-H2` | A real-QPU run completes for at least one molecule, recorded alongside — not instead of — the matching noiseless-simulator result |
 | `gate-H3` | A qubit-reduction technique is benchmarked on at least one Phase 2 molecule and its qubit-count/accuracy trade-off is reported |
-| `gate-H4` | CI runs the full pytest suite (FR-30 + the existing 28 tests) on every pull request, red/green, blocking merge on failure |
+| `gate-H4` | CI runs the full pytest suite (FR-30's tests plus the classical-pipeline tests) on every pull request, red/green, blocking merge on failure |
 | `gate-P2-5` | The dashboard renders every Phase 2 molecule's comparison (including H₂/LiH's `gap_observed: false` case) with its honest-framing `note` visible on-chart, runs standalone from precomputed JSON, and a matching static figure set exists for the slide deck |
 
 ---
