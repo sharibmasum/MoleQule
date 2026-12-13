@@ -7,8 +7,9 @@ pytest
 ```
 
 Everything should pass. Run this before opening a pull request (`SETUP.md` §6,
-`CLAUDE.md`). CI does not yet run this automatically on every PR -- that's
-`LM-02` (`FR-38`, Gate H4), a separate, Phase-3 ticket.
+`CLAUDE.md`). CI also runs it on every pull request and every push to `main`
+(`.github/workflows/tests.yml`, see `docs/ci.md`). A red run doesn't block
+merging until `pytest` is a required status check on `main` (`LM-02`, Gate H4).
 
 ## What's covered
 
