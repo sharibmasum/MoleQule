@@ -316,12 +316,12 @@ Two phases from here. Phase 3 starts once Phase 2's gates pass — not on a fixe
 
 ## 12. Ownership
 
-MoleQule is a small team project (contributors to date: Ahsan Ali, Kareem Aljazairi, Khadigha Osman, Liza Mehrali, Sanad Nassar), built for the Canadian Tech Summit. Area ownership to date, from commit history:
+MoleQule is a small team project (contributors to date: Ahsan Raja, Kareem Aljazairi, Khadigha Osman, Liza Mehrali, Sanad Nassar), built for the Canadian Tech Summit. Area ownership to date, from commit history:
 
 | Area | Primary contributors so far |
 |---|---|
 | `chem/` (classical reference pipeline, cost instrumentation) | Liza Mehrali, Khadigha Osman |
-| `quantum/` (qubit mapping, VQE runner, ansatz/optimizer comparisons, scans) | Ahsan Ali, Sanad Nassar, Kareem Aljazairi |
+| `quantum/` (qubit mapping, VQE runner, ansatz/optimizer comparisons, scans) | Ahsan Raja, Sanad Nassar, Kareem Aljazairi |
 | `tests/` (pytest suite) | Liza Mehrali |
 | `viz/` (interactive dashboard, CTS demo packaging — new, v2.1) | Khadigha Osman, Liza Mehrali, Sanad Nassar, Kareem Aljazairi |
 
@@ -329,13 +329,15 @@ The table above is legacy area ownership (who's touched each directory historica
 
 | Person | Phase 2/3 tickets | Points* |
 |---|---|---|
-| Khadigha Osman | KO-01, KO-02, KO-03, VZ-02, SN-03 | 13 |
+| Khadigha Osman | KO-02, KO-03, SN-03 | 7 |
 | Liza Mehrali | LM-01, LM-02, VZ-04, VZ-06 | 10 |
-| Sanad Nassar | SN-01, SN-02, VZ-01, VZ-03 | 12 |
-| Ahsan Ali | AA-01, AA-02, AA-03 | 12 |
+| Sanad Nassar | SN-01, SN-02, VZ-01, VZ-02, VZ-03, KO-01 | 18 |
+| Ahsan Raja | AA-01, AA-02, AA-03 | 12 |
 | Kareem Aljazairi | KA-01, SN-04, VZ-05 | 13 |
 
 *Story points (S=2, M=3, L=5), for scale only — not a commitment. See JIRA.md §6/§7 for the full per-ticket breakdown and every cross-person dependency this split creates. There are more of them than the old, area-pure split had — spreading EP-2 and EP-5 across five people instead of two necessarily means more handoffs — and each one is listed explicitly in JIRA.md §7, not discovered mid-sprint.
+
+**Correction (2026-12-07 bug hunt, MOLEQ-62):** the table above states what actually happened, not the original v2.2 plan. KO-01 and VZ-02 were meant to move to Khadigha, but her Jira assignment was never applied, and git history confirms Sanad authored both — so he kept and completed them himself. See docs/JIRA.md §1/§5–§7 for the corresponding fix.
 
 **Phase 2/3 feature ownership is a team decision to be made before work starts**, not assigned by this PRD — unlike a feature with one obvious owner, the strong-correlation benchmark (FR-31/32/34) and the conditional ADAPT-VQE work (FR-33) both touch `chem/` and `quantum/` together, so splitting them cleanly by today's area lines may not be the right call. Whatever split is chosen, record it in `docs/strong-correlation-benchmark.md` (§13) so the next person doesn't have to reconstruct it from `git log`.
 
