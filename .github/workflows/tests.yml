@@ -1,6 +1,7 @@
 # Gate H4 (PRD §11, FR-38): run the full pytest suite on every pull request.
-# To make a red run block merging, the repo owner must add the "pytest" check
-# as a required status check on `main` (see docs/ci.md).
+# The "pytest" check is required on `main`, so a red run blocks merging (see
+# docs/ci.md). If you rename the job below, update the rule on `main` too, or no
+# PR can merge.
 name: tests
 
 on:

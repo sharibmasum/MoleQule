@@ -92,7 +92,7 @@ As of Dec 12, 2026, Phase 1 and the Phase 2 work (EP-1, EP-2's SN-01–SN-03, EP
 | Classical cost instrumentation | `chem/cost_instrumentation.py`: subprocess-isolated wall-clock timing, peak-RSS memory, determinant counting (`N_det`) for HF/CCSD(T)/FCI; measured for all five molecules (`chem/data/classical_costs.json`) |
 | Visualization | `viz/`: a Streamlit dashboard (`streamlit run viz/app.py`) with overview, potential-energy-curve, accuracy-gap, convergence & circuit-cost, and 3D molecule & circuit views, reading only the saved JSON; `python -m viz.export_bundle` builds the offline bundle and slide figures in `viz/bundle/` (FR-39–44, `docs/visualization.md`) |
 | Testing | 182 pytest tests, run from the repo root: the classical pipeline, `run_vqe`, the ansatz builders, ADAPT-VQE, the scan scripts' resume/flagging logic, the comparison report and the dashboard (`docs/testing.md`) |
-| CI | `.github/workflows/tests.yml` runs the full suite on every pull request and every push to `main` (`docs/ci.md`). A red run doesn't block merging yet: `pytest` still has to be made a required check on `main` (Gate H4). |
+| CI | `.github/workflows/tests.yml` runs the full suite on every pull request and every push to `main` (`docs/ci.md`). Since Dec 25, 2026, `pytest` is a required check on `main`, so a red or out-of-date PR can't merge (Gate H4). |
 
 ### 4.3 Current metrics
 
@@ -106,14 +106,14 @@ Measured directly from the repository.
 | UCCSD VQE, linear H₆ (12 qubits) | 4/7 scan points within chemical accuracy; max error 12.321 mHa (2.0 Å). ADAPT-VQE brings all 3 flagged points under 1.6 mHa (max 1.394 mHa), but only at its 120-operator cap. | UCCSD itself degrades at stretched H₆, as §10's first risk anticipated |
 | CCSD(T) vs. VQE, max \|CCSD(T) − FCI\| | H₂ 0.00016, LiH 0.0027, H₄ 19.812, H₆ 129.512, N₂ 203.994 mHa | A gap is observed for H₄ and H₆ (largest at 2.0 Å: CCSD(T) 19.648 vs. UCCSD 3.220 mHa for H₄; 129.512 vs. 12.321 mHa for H₆), none for H₂/LiH, and N₂ is unknown (no VQE). VQE isn't better everywhere: H₄'s worst UCCSD error, at 0.6 Å, is larger than CCSD(T)'s worst. All errors are against exact FCI on a noiseless simulator: algorithm accuracy, not hardware advantage (§3). |
 | Classical determinant counts (STO-3G) | H₂: 4. LiH: 225. H₄ (square): 36. H₆ (linear): 400. N₂: 14,400. Measured (`chem/data/classical_costs.json`); FCI median wall-clock 0.0004 s, 0.013 s, 0.0067 s, 0.048 s and 0.14 s respectively. | All five stay trivial for exact FCI — the measured basis (NFR-06) for the locked decision in §3 |
-| Automated tests | 182, all passing (`pytest` from the repo root), including the VQE/scan regression tests FR-30 asked for | CI runs them on every pull request; Gate H4 still needs them to block merging |
+| Automated tests | 182, all passing (`pytest` from the repo root), including the VQE/scan regression tests FR-30 asked for | CI runs them on every pull request, and they must pass before merging (Gate H4) |
 | Qubit mapping ceiling exercised so far | 12 (LiH, H₆). N₂ (20 qubits) builds, but one noiseless UCCSD energy evaluation takes about 120 s, so its VQE scan is measured-infeasible. | The ceiling Phase 3's qubit reduction (FR-37) targets |
 | Simulation backend | Noiseless statevector (`StatevectorEstimator`) | No hardware noise modeled — Phase 3's starting point, not Phase 2's |
 
 ### 4.4 What's still missing (the gap §6–§11 close)
 
 - No noise model (FR-35), no real-hardware run (FR-36) and no qubit-reduction technique (FR-37): Phase 3 hasn't started.
-- CI runs on every pull request but doesn't block merging yet. Gate H4 stays open until `pytest` is a required status check on `main` (`docs/ci.md`).
+- Gate H4's acceptance check: `pytest` is a required check on `main`, but the throwaway failing PR that proves a red run blocks merging hasn't been done yet (`docs/ci.md`).
 - No VQE result for N₂, so Gate P2-4 (stretch) doesn't pass. The options (an active-space or frozen-core N₂, or N₂ classical-only for good) are a team decision recorded in `docs/strong-correlation-benchmark.md`.
 - H₄ stays flagged under both UCCSD and ADAPT-VQE from the HF start (`docs/adapt-vqe.md`).
 
