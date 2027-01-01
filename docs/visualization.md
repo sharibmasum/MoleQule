@@ -87,6 +87,10 @@ It does not recompute energies or remove flagged results.
   lowest-energy run plus "converged k/n").
 - Runs with `converged: false` are passed through, never filtered (PRD NFR-02).
   Overview lists them in a warning; plots should mark them visibly.
+- The classical and VQE scans can use different grids, and CCSD(T) can fail to
+  converge, so some Overview cells have no value. They show "—", and
+  `explain_blanks()` writes the caption saying why (MOLEQ-58). If you add a
+  column that can be blank, add its reason there.
 - Bond-length keys in `vqe_ansatz_scan_results.json` are strings ("0.735");
   `scan_points` converts them, so match on the returned float.
 - `viz/views/__init__.py`'s imports must alias each view's `render` to a name

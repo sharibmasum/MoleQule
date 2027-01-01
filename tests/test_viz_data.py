@@ -169,6 +169,49 @@ def test_app_runs_on_every_molecule_and_view():
             assert not at.exception, (molecule, view)
 
 
+def test_overview_explains_every_blank_cell():
+    # MOLEQ-58: no blank cell in the Overview table without a reason under it.
+    pytest.importorskip("streamlit")
+    from viz.views.overview import build_rows, explain_blanks
+
+    data = load_scan_data()
+    for molecule in list_molecules(data):
+        for ansatz in list_ansatzes(data, molecule) or [None]:
+            points = scan_points(data, molecule, ansatz)
+            reasons = explain_blanks(points)
+            for row in build_rows(points):
+                length = f"{row['bond length (Å)']:g}"
+                for column, method in (("FCI (Ha)", "FCI"), ("CCSD(T) (Ha)", "CCSD(T)"),
+                                       ("VQE best (Ha)", "VQE")):
+                    explained = any(
+                        method in reason.split(":")[0]
+                        and ("No VQE values" in reason
+                             or length in reason.split(" at ")[1].split(" Å")[0].split(", "))
+                        for reason in reasons
+                    )
+                    assert explained == (row[column] is None), (molecule, ansatz, length, column)
+
+
+def test_overview_blank_reasons():
+    pytest.importorskip("streamlit")
+    from viz.views.overview import explain_blanks
+
+    n2 = scan_points(load_scan_data(), "N2")
+    assert explain_blanks(n2) == [
+        "No VQE values: VQE has not been run for this molecule.",
+        "No CCSD(T) at 2.5, 3 Å: CCSD(T) did not converge.",
+    ]
+    classical = {"ccsd_t_energy_ha": -1.0}
+    assert explain_blanks([
+        {"bond_length_angstrom": 1.0, "classical": classical, "vqe_runs": [{}]},
+        {"bond_length_angstrom": 1.3, "classical": None, "vqe_runs": [{}]},
+        {"bond_length_angstrom": 1.4, "classical": classical, "vqe_runs": []},
+    ]) == [
+        "No HF, CCSD(T) or FCI at 1.3 Å: not on the classical scan's grid.",
+        "No VQE at 1.4 Å: not on this VQE scan's grid.",
+    ]
+
+
 def test_circuit_cost_returns_none_when_absent():
     data = load_scan_data()
     assert circuit_cost(data, "H2", "efficient_su2_not_a_real_name") is None
