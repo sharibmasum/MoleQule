@@ -26,11 +26,12 @@ OUTPUT_FILE = (
 def run_classical_scan(force_molecules=None):
     """Calculate HF, CCSD(T), and FCI energies across bond lengths.
 
-    A preset already present in the saved file is kept byte-for-byte unless
-    it's named in `force_molecules` (MOLEQ-43: this used to recompute every
-    non-H2/LiH preset on every run, with no way to ask for just one; CCSD(T)
-    convergence at square H4 @ 2.5 A flipped between two such runs, silently
-    changing an already-committed, gate-passing result).
+    Saved rows are kept byte-for-byte and only the bond lengths missing from
+    the file are computed (MOLEQ-58, NFR-01), unless the preset is named in
+    `force_molecules`, which recomputes all of its rows. (MOLEQ-43: this used
+    to recompute every non-H2/LiH preset on every run; CCSD(T) convergence at
+    square H4 @ 2.5 A flipped between two such runs, silently changing an
+    already-committed, gate-passing result.)
     """
     force_molecules = set(force_molecules or [])
     existing = {}
@@ -41,10 +42,13 @@ def run_classical_scan(force_molecules=None):
     results = existing
 
     for preset, lengths in SCAN_LENGTHS.items():
-        if preset in existing and preset not in force_molecules:
+        saved = [] if preset in force_molecules else existing.get(preset, [])
+        done = {round(row["bond_length_angstrom"], 6) for row in saved}
+        lengths = [length for length in lengths if round(length, 6) not in done]
+        if not lengths:
             continue
 
-        results[preset] = []
+        results[preset] = list(saved)
 
         molecules = bond_length_scan(preset, lengths)
 
@@ -74,6 +78,7 @@ def run_classical_scan(force_molecules=None):
                 "ccsd_t_converged": ccsdt is not None,
                 "energy_ordering_ok": ordering_ok,
             })
+        results[preset].sort(key=lambda row: row["bond_length_angstrom"])
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
@@ -89,7 +94,7 @@ def main():
     parser.add_argument(
         "--molecules", nargs="+", choices=list(SCAN_LENGTHS),
         help="force-recompute these presets even if already saved; omit to "
-             "compute only presets missing from the saved file",
+             "compute only points missing from the saved file",
     )
     args = parser.parse_args()
     run_classical_scan(force_molecules=args.molecules)

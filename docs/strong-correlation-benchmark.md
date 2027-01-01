@@ -17,7 +17,7 @@ The H₄ and H₆ classical and VQE scans use **STO-3G** (`charge=0`, `spin=0`) 
 
 N₂'s grid runs from the experimental equilibrium (1.098 Å) out to a clearly stretched 3.0 Å, where single-reference CCSD(T) is expected to degrade (FR-31). `N_det` for N₂/STO-3G is C(10,7)² = 14,400, still trivial for exact FCI. N₂'s classical scan is complete (below); its VQE scan is not -- see "N₂: classical-only" below.
 
-The grids are defined in `chem.chemistry.SCAN_LENGTHS` and reused by `chem/run_classical_scan.py` and `quantum/scan_config.py`. Existing H₂/LiH grids and saved baseline rows remain unchanged (`NFR-01`).
+The grids are defined in `chem.chemistry.SCAN_LENGTHS` and reused by `chem/run_classical_scan.py` and `quantum/scan_config.py`. H₂ and LiH were first scanned on different classical and VQE grids. Since `MOLEQ-58` both use the union of the two (H₂: 12 points, 0.4–2.5 Å; LiH: 11 points, 0.8–3.0 Å), filled in by computing only the missing points. Every row saved before that is unchanged (`NFR-01`, enforced by `tests/test_nfr01_baseline.py`). To fill in points added to a grid, run `python -m chem.run_classical_scan` with no arguments and `python -m quantum.scripts.run_scan --resume`; neither recomputes a saved row. `vqe_ansatz_scan_results.json` was not extended and still covers the original VQE grid. LiH @ 3.0 Å is flagged `energy_ordering_ok: false`: CCSD(T) is 0.014 mHa below exact FCI there.
 
 - **Square H₄ ($D_{4h}$) RHF stability:** Square H₄ has a degenerate HOMO/LUMO ($e_u$) that can trap plain `scf.RHF` on a higher-energy saddle point. `_run_hf()` checks internal RHF stability (`mf.stability(internal=True, external=False)`) and follows any instability with `mf.newton()` so both classical and VQE scans stay on a single smooth RHF branch.
 - **Classical flagging (`NFR-02`):** `chem/data/classical_scan_results.json` preserves existing H₂/LiH entries byte-for-byte and adds H₄/H₆ entries with HF, CCSD(T), FCI, `geometry_kind`, `ccsd_t_converged`, and `energy_ordering_ok`. Points where non-variational CCSD(T) undershoots FCI (or where CCSD fails to converge, storing `null`) are flagged rather than dropped.
@@ -75,8 +75,8 @@ is null when no such gap is observed.
 
 | Molecule | Matched points | Max `|CCSD(T) − FCI|` (mHa) | Max `|VQE − FCI|` (mHa) | Gap observed | Max-gap length (Å) | `N_det` |
 |---|---:|---:|---:|---|---:|---:|
-| H₂ | 6 | 0.000158 | 1.34 × 10⁻¹⁰ | false (calibration) | — | 4 |
-| LiH | 6 | 0.002744 | 0.05281 | false (calibration) | — | 225 |
+| H₂ | 12 | 0.000158 | 3.61 × 10⁻⁸ | false (calibration) | — | 4 |
+| LiH | 11 | 0.01437 | 0.08957 | false (calibration) | — | 225 |
 | H₄ | 7 | 19.812 | 20.803 | true | 2.0 | 36 |
 | H₆ | 7 | 129.512 | 12.321 | true | 2.0 | 400 |
 

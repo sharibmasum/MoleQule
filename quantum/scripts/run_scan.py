@@ -96,11 +96,9 @@ def run_scan(molecules, resume):
                 "iterations": len(history),
                 "converged": bool(error < TOL),
                 "energy_trace_ha": [float(e + point["e_nuc"]) for e in history],
+                "geometry_kind": point["geometry_kind"],
+                "ansatz": ANSATZ_NAME,
             }
-
-            if molecule in ("H4", "H6"):
-                record["geometry_kind"] = point["geometry_kind"]
-                record["ansatz"] = ANSATZ_NAME
             results["points"] = [r for r in results["points"] if _key(r) != _key(record)]
             results["points"].append(record)
             _save(results)  # saved after every point: a long LiH run can be resumed

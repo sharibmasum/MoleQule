@@ -79,3 +79,16 @@ def test_an_unnamed_preset_is_added_without_disturbing_a_saved_one(monkeypatch, 
     assert set(results) == {"H2", "Fake"}
     assert len(results["H2"]) == 1
     assert len(results["Fake"]) == 1
+
+
+def test_a_longer_grid_adds_only_the_missing_points(monkeypatch, fakes):
+    monkeypatch.setattr(run_classical_scan, "SCAN_LENGTHS", {"H2": [0.7, 1.5]})
+    saved = run_classical_scan.run_classical_scan()["H2"]
+
+    monkeypatch.setattr(run_classical_scan, "SCAN_LENGTHS", {"H2": [0.7, 1.1, 1.5]})
+    monkeypatch.setattr(run_classical_scan, "classical_references", lambda molecule: (-2.0, -2.1, -2.1))
+    rows = run_classical_scan.run_classical_scan()["H2"]
+
+    assert [row["bond_length_angstrom"] for row in rows] == [0.7, 1.1, 1.5]
+    assert [rows[0], rows[2]] == saved  # MOLEQ-58, NFR-01: saved rows untouched
+    assert rows[1]["hf_energy_ha"] == -2.0

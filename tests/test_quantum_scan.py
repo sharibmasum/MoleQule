@@ -8,10 +8,8 @@ from chem.chemistry import SCAN_LENGTHS
 from quantum.scan_config import BOND_LENGTHS, build_point, SCAN_RESULTS_PATH
 
 
-def test_strong_correlation_lengths_match_classical_grid():
-    assert BOND_LENGTHS["H4"] == SCAN_LENGTHS["H4"]
-    assert BOND_LENGTHS["H6"] == SCAN_LENGTHS["H6"]
-    assert BOND_LENGTHS["N2"] == SCAN_LENGTHS["N2"]
+def test_vqe_lengths_match_classical_grid():
+    assert BOND_LENGTHS == SCAN_LENGTHS
 
 
 def test_n2_scan_order_is_largest_first():
@@ -41,8 +39,8 @@ def test_build_point_supports_strong_correlation_molecules(
     assert isinstance(point["exact"], float)
 
 
-@pytest.mark.parametrize("molecule", ["H4", "H6"])
-def test_saved_results_contain_every_strong_correlation_point(molecule):
+@pytest.mark.parametrize("molecule", ["H2", "LiH", "H4", "H6"])
+def test_saved_results_contain_every_scan_point(molecule):
     with open(SCAN_RESULTS_PATH) as f:
         results = json.load(f)
 
