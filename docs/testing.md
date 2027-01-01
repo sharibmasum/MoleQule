@@ -24,6 +24,7 @@ check on `main`, so a red run blocks merging (`LM-02`, Gate H4).
 | `tests/test_run_ansatz_scan.py` | `run_ansatz_scan.py`'s bookkeeping (no `--resume` exists there: it always recomputes) -- every seed's run is saved regardless of convergence, and `circuit_cost` is recorded once per molecule, not once per scanned point. Chemistry/VQE faked, same reasoning as `test_run_scan_resume.py` |
 | `tests/test_adapt_vqe.py` | ADAPT-VQE's operator pool, adjoint/pool gradients vs. finite differences, convergence on H2, and that hitting the operator cap is reported, not hidden |
 | `tests/test_comparison_report.py` | `generate_comparison_report.py`'s join of the classical/VQE/ADAPT-VQE scan files into the comparison report, including the required honest-framing `note` |
+| `tests/test_nfr01_baseline.py` | PRD NFR-01: every saved H2/LiH row in `classical_scan_results.json` and `vqe_bond_scan_results.json` still matches its golden hash, `energy_trace_ha` included. New rows, molecules and metadata keys are allowed. For a documented bug fix, update the row's hash in the same PR and say why (`MOLEQ-63`) |
 | `tests/test_viz_*.py` | The `viz/` dashboard's data layer and every view (see `docs/visualization.md`'s own Tests section) |
 
 ## Gotchas
